@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blue_team.schema.json",
+  "title": "Item do grupo Blue Team (detecção, contenção e recuperação de uma técnica)",
+  "type": "object",
+  "required": [
+    "group",
+    "title",
+    "severity",
+    "technique",
+    "detectable",
+    "narrative",
+    "analysis",
+    "detections",
+    "gap",
+    "evidence",
+    "mitigations",
+    "contain",
+    "recover",
+    "validate"
+  ],
+  "properties": {
+    "group": {
+      "const": "blue"
+    },
+    "severity": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW",
+        "INFO"
+      ]
+    },
+    "technique": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "tactic"
+      ]
+    },
+    "detectable": {
+      "enum": [
+        "Sim",
+        "Parcial",
+        "Não"
+      ]
+    },
+    "detections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "control",
+          "signal",
+          "ok",
+          "status"
+        ],
+        "properties": {
+          "ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "alerts": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mitigations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contain": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recover": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validate": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "incident": {
+      "type": "boolean"
+    },
+    "link": {
+      "type": "string"
+    },
+    "pair": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "components": {
+      "type": "array"
+    }
+  }
+}

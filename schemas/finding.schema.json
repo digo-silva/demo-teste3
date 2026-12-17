@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finding.schema.json",
+  "title": "Achado (item de findings.json e de ai/ai_findings.json após normalização)",
+  "type": "object",
+  "required": [
+    "id",
+    "account_id",
+    "region",
+    "service",
+    "resource",
+    "severity",
+    "category",
+    "problem",
+    "remediation",
+    "check_id",
+    "source",
+    "wa_pillar",
+    "frameworks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "v5: sha1(conta|check|regiao|arn-ou-recurso)[:14]; só em colisão entra o problema[:60] (fórmula antiga)"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "account_alias": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "region": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string",
+      "description": "Coluna 'Serviço' (RDS, API Gateway, Security Group...)"
+    },
+    "resource": {
+      "type": "string",
+      "description": "Coluna 'Recurso'"
+    },
+    "resource_arn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW",
+        "INFO"
+      ]
+    },
+    "category": {
+      "enum": [
+        "Exposição pública",
+        "Identidade e acesso",
+        "Criptografia em repouso",
+        "Criptografia em trânsito",
+        "Criptografia pós-quântica",
+        "Versões e EOL",
+        "Vulnerabilidades (CVE)",
+        "Recursos ociosos",
+        "Disponibilidade e backup",
+        "Logs e monitoramento",
+        "Detecção de ameaças",
+        "Configuração",
+        "Well-Architected"
+      ]
+    },
+    "problem": {
+      "type": "string"
+    },
+    "remediation": {
+      "type": "string"
+    },
+    "check_id": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "wa_pillar": {
+      "type": "string"
+    },
+    "wa_question": {
+      "type": "string"
+    },
+    "evidence": {},
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gateway": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "id em gateways.json (achados de API Gateway)"
+    },
+    "duplicate_of": {
+      "type": "string"
+    },
+    "frameworks": {
+      "type": "array",
+      "description": "v4: controles de Zero Trust, defesa em profundidade, NIST CSF 2.0, ISO 27001 e OWASP que o achado afeta (scripts/frameworks.py)",
+      "items": {
+        "type": "object",
+        "required": [
+          "fw",
+          "ctrl",
+          "name",
+          "why"
+        ],
+        "properties": {
+          "fw": {
+            "enum": [
+              "ZT",
+              "DEP",
+              "NIST",
+              "ISO",
+              "OWASP"
+            ]
+          },
+          "ctrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "legacy_id": {
+      "type": "string",
+      "description": "id pela fórmula da v4 (com o texto do problema), para migrar progresso antigo"
+    },
+    "scan_state": {
+      "enum": [
+        "novo"
+      ],
+      "description": "preenchido pelo build_report quando o achado não existia na varredura anterior"
+    },
+    "first_seen": {
+      "type": "string",
+      "description": "dd/mm/aaaa da primeira varredura em que apareceu"
+    }
+  }
+}

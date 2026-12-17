@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attack_path.schema.json",
+  "title": "Caminho de ataque — grupos correlation e red (attack_paths_rules.json e ai/attack_paths.json)",
+  "type": "object",
+  "required": [
+    "title",
+    "severity",
+    "narrative",
+    "analysis",
+    "evidence",
+    "steps",
+    "components",
+    "mitigations"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW",
+        "INFO"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mitigations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "resource",
+          "fix"
+        ]
+      }
+    },
+    "origin": {
+      "type": "string"
+    },
+    "gateway": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group": {
+      "enum": [
+        "correlation",
+        "red"
+      ]
+    },
+    "technique": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "tactic"
+      ]
+    },
+    "detectable": {
+      "enum": [
+        "Sim",
+        "Parcial",
+        "Não"
+      ]
+    },
+    "validate": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "link": {
+      "type": "string"
+    },
+    "pair": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<!--
+  TEMPLATE OFICIAL DA SKILL aws-security-audit (v6). NAO EDITAR POR IA SEM SEGUIR docs/REPORT-UI.md.
+  Esta pagina e sempre gerada por scripts/build_report.py, que injeta os dados no bloco "audit-data"
+  e o progresso (checkboxes) no bloco "audit-status".
+  Nenhum agente (Claude, Devin, Copilot, GPT, Gemini...) deve criar outro HTML ou alterar o layout fora do processo documentado.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/* ===================== Tokens (claro / escuro) ===================== */
+:root{
+  color-scheme:light;
+  /* neutros quentes, uma cor de destaque; cor forte fica reservada para criticidade e dados */
+  --bg:#f6f6f4; --panel:#ffffff; --panel2:#f2f2ef; --text:#1c1c1a; --muted:#6a6a64; --line:#e4e3de; --line2:#cfcec8;
+  --accent:#2450b8; --accent-soft:#eaf0fb;
+  --crit:#dc3c3d; --crit-t:#b3122e; --crit-bg:#fbe9ea;
+  --high:#f18a59; --high-t:#a8440f; --high-bg:#fdefe6;
+  --med:#fbb315;  --med-t:#7d5500;  --med-bg:#fdf4dc;
+  --low:#257de0;  --low-t:#1b5fae;  --low-bg:#e9f1fb;
+  --info:#8a94a6; --info-t:#5d6878; --info-bg:#eef0f3;
+  --ok:#0aac23;   --ok-t:#13762a;   --ok-bg:#e7f4ea;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --seq1:#e3eefc; --seq5:#1757ac;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:8px; --shadow:none;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121211; --panel:#191918; --panel2:#21211f; --text:#ecebe7; --muted:#9c9b95; --line:#2c2b29; --line2:#3a3936;
+  --accent:#8fb0ff; --accent-soft:#1d2740;
+  --crit-t:#ff8a8f; --crit-bg:#3a1719; --high-t:#ffb187; --high-bg:#3a2316; --med-t:#ffd36b; --med-bg:#342b14;
+  --low:#338ced; --low-t:#8cc1ff; --low-bg:#15263b; --info-t:#b1bacb; --info-bg:#252a33; --ok-t:#6fdc8c; --ok-bg:#15301f;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  --seq1:#18243a; --seq5:#6aabf1;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:6px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+a{color:var(--accent)}
+
+/* ===================== Cabecalho (v5: barra simples, linha fina, sem degradê) ===================== */
+.apptop{background:var(--panel);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1560px;margin:0 auto;padding:14px 24px 0}
+.htop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{color:var(--text);display:grid;place-items:center}
+.logo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.htitle h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.005em}
+.meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.meta span+span::before{content:" · "}
+.hstats{display:flex;gap:18px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.hcounts{display:flex;gap:4px}
+.hc{border:none;background:none;padding:4px 6px;border-radius:6px;color:var(--muted);font-size:13px}
+.hc b{color:var(--text);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.hc i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.hc:hover{background:var(--panel2)}
+.hprog{min-width:170px}@media(max-width:800px){.hprog{flex:1 1 100%}}.hprog .hpl{font-size:12.5px;color:var(--muted)}.hprog .hpl b{color:var(--text);font-variant-numeric:tabular-nums}
+.hbar{height:4px;border-radius:2px;background:var(--panel2);margin-top:5px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--ok)}
+.navrow{display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+.navrow nav.tabs{margin-top:0;flex:1;min-width:0}
+.hbtns{display:flex;gap:4px;align-items:center;flex:none}
+.hbtns button{border-color:transparent;background:none;color:var(--muted)}.hbtns button:hover{background:var(--panel2);color:var(--text)}
+.hbtns button.save{border-color:var(--line2);color:var(--text)}.hbtns button.save.ok{border-color:transparent;color:var(--ok-t)}.hbtns button.save.warn{border-color:var(--med);color:var(--med-t);background:var(--med-bg)}
+nav.tabs{display:flex;gap:0;flex-wrap:wrap}
+nav.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:10px 9px;white-space:nowrap;font-size:13.5px}
+nav.tabs button:hover{color:var(--text)}
+nav.tabs button.active{color:var(--text);border-bottom-color:var(--text);font-weight:600}
+nav.tabs button .count{font-size:11.5px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.sticky{position:sticky;top:0;z-index:30}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--panel);padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;z-index:90;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:800px){
+  .sticky{position:static}
+  .hwrap{padding:12px 14px 0}.htop{gap:10px}
+  .htitle h1{font-size:15.5px}.meta span:nth-child(n+3){display:none}
+  .hstats{margin-left:0;width:100%;justify-content:space-between;gap:8px}
+  .hbtns{width:100%;justify-content:flex-end;flex-wrap:wrap}
+  .acctnav select{flex:1;max-width:none;min-width:0}
+  #fSummary{display:none}
+  nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  main{padding:14px 12px 60px}
+}
+
+/* ===================== Layout ===================== */
+main{max-width:1560px;margin:0 auto;padding:18px 24px 70px}
+section.tab{display:none}section.tab.active{display:block}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1200px){.g6{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}.g6{grid-template-columns:repeat(2,1fr)}}
+.sp{height:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;min-width:0}
+.card h3{margin:0 0 12px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:4px}
+.card .sub{color:var(--muted);font-size:12px;margin:-8px 0 10px}
+.lead{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px 14px;margin-bottom:14px;color:var(--muted);font-size:13px}
+.lead b{color:var(--text)}
+.muted{color:var(--muted)}.small{font-size:12px}.nw{white-space:nowrap}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+
+/* ===================== KPIs / tiles / insights ===================== */
+.tile{position:relative;overflow:hidden;cursor:pointer}
+.tile .top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:600}
+.tile .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.tile .n{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:8px;line-height:1.05}
+.tile .l{color:var(--muted);font-size:12px;margin-top:2px}
+.tile .bar{height:6px;border-radius:4px;background:var(--panel2);margin-top:10px;overflow:hidden;display:flex}
+.tile .bar i{display:block;height:100%}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc,var(--info))}
+.ins{display:flex;gap:12px;align-items:flex-start}
+.ins .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ins p{margin:0;font-size:13.5px}
+.ins b{font-weight:650}
+
+/* ===================== Graficos ===================== */
+.chart{position:relative}
+.dwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px;min-width:140px}
+.legend .it{display:flex;gap:8px;align-items:center;cursor:default}
+.legend .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.legend .v{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+.hlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.hlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bars .row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 46px;gap:10px;align-items:center;margin:6px 0;cursor:pointer}
+.bars .row:hover .lbl{color:var(--accent)}
+.bars .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.bars .track{height:14px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex;gap:2px}
+.bars .seg{height:100%}
+.bars .seg:last-child{border-radius:0 4px 4px 0}
+.bars .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+.c-CRITICAL{background:var(--crit)}.c-HIGH{background:var(--high)}.c-MEDIUM{background:var(--med)}.c-LOW{background:var(--low)}.c-INFO{background:var(--info)}
+.heat{display:grid;gap:3px;font-size:11.5px;overflow:auto}
+.heat .h{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 4px}
+.heat .c{height:28px;border-radius:5px;display:grid;place-items:center;font-variant-numeric:tabular-nums;cursor:pointer;font-weight:600}
+.heat .c:hover{outline:2px solid var(--accent)}
+#tip{position:fixed;z-index:200;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;max-width:320px}
+#tip b{font-weight:650}
+
+/* ===================== Badges / tabelas ===================== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.badge.CRITICAL{background:var(--crit-bg);color:var(--crit-t)}.badge.HIGH{background:var(--high-bg);color:var(--high-t)}
+.badge.MEDIUM{background:var(--med-bg);color:var(--med-t)}.badge.LOW{background:var(--low-bg);color:var(--low-t)}
+.badge.INFO{background:var(--info-bg);color:var(--info-t)}.badge.ok{background:var(--ok-bg);color:var(--ok-t)}
+.badge.ai{background:var(--accent-soft);color:var(--accent)}
+.badge.tagnew{background:var(--accent-soft);color:var(--accent)}.badge.tagre{background:var(--med-bg);color:var(--med-t)}.badge.ai::before,.badge.plain::before{display:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters input[type=search]{flex:1;min-width:220px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;user-select:none;font-size:12.5px;background:var(--panel)}
+.chip.on.CRITICAL{background:var(--crit-bg);border-color:var(--crit);color:var(--crit-t)}.chip.on.HIGH{background:var(--high-bg);border-color:var(--high);color:var(--high-t)}
+.chip.on.MEDIUM{background:var(--med-bg);border-color:var(--med);color:var(--med-t)}.chip.on.LOW{background:var(--low-bg);border-color:var(--low);color:var(--low-t)}
+.chip.on.INFO{background:var(--info-bg);border-color:var(--info);color:var(--info-t)}.chip:not(.on){opacity:.5}
+label.ck{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer}
+.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line2);font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted);cursor:pointer;white-space:nowrap;z-index:1}
+th.sorted::after{content:" ▾"}th.sorted.asc::after{content:" ▴"}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel2)}tr.row.open td{background:var(--accent-soft)}
+tr.done td{opacity:.55}tr.done td.res,tr.done td.prob{text-decoration:line-through}
+td.res{font-family:var(--mono);font-size:12.5px;word-break:break-all;min-width:150px}
+td.prob{min-width:260px}td.fix{min-width:240px;color:var(--muted)}td.why{min-width:220px;font-size:12.5px}
+td.cb,th.cb{width:36px;text-align:center;padding-left:6px;padding-right:6px}
+input.done{width:18px;height:18px;accent-color:var(--ok);cursor:pointer;margin:0}
+select.stsel{font-size:12px;padding:3px 22px 3px 8px;border-radius:999px;border:1px solid var(--line2);background-color:var(--panel);color:var(--text);max-width:140px;cursor:pointer}
+select.stsel.st-doing{background-color:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+select.stsel.st-blocked{background-color:var(--med-bg);border-color:var(--med);color:var(--med-t)}
+select.stsel.st-done{background-color:var(--ok-bg);border-color:var(--ok);color:var(--ok-t)}
+select.stsel.st-cancelled,select.stsel.st-fp{background-color:var(--info-bg);border-color:var(--info);color:var(--info-t)}
+select.stsel.st-accepted{background-color:var(--high-bg);border-color:var(--high);color:var(--high-t)}
+td.st{min-width:132px}.own{font-size:11.5px;color:var(--muted);margin-top:3px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.track label{display:flex;flex-direction:column;gap:4px}.track label.obsl{flex:1;min-width:220px}
+.track input.owner{min-width:170px}.track textarea.obs{min-height:38px;width:100%}
+tr.detail td{background:var(--panel2);padding:14px 16px}
+.dgrid{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:13px}
+@media(max-width:700px){.dgrid{grid-template-columns:1fr}}
+.dgrid b{color:var(--muted);font-weight:600}
+pre{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:260px;margin:0;white-space:pre-wrap;word-break:break-word}
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 2px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.note{width:100%;min-height:54px;margin-top:6px;font-size:13px}
+.md h2,.md h3{font-size:14px;margin:12px 0 4px}.md p{margin:6px 0}.md ul{margin:6px 0;padding-left:20px}.md code{font-family:var(--mono);background:var(--panel2);padding:1px 5px;border-radius:4px}
+.toplist{margin:0;padding-left:20px}.toplist li{margin:7px 0}
+
+/* ===================== Caminhos ===================== */
+.path{border-left:4px solid var(--info)}
+.path.CRITICAL{border-left-color:var(--crit)}.path.HIGH{border-left-color:var(--high)}.path.MEDIUM{border-left-color:var(--med)}
+.path h4{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chain{display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 2px 12px}
+.chain .nd{flex:none;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel2);font-size:12px;max-width:190px}
+.chain .nd b{display:block;font-family:var(--mono);font-size:12px;word-break:break-all}
+.chain .nd span{color:var(--muted);font-size:11px}
+.chain .nd.CRITICAL{border-color:var(--crit)}.chain .nd.HIGH{border-color:var(--high)}.chain .nd.MEDIUM{border-color:var(--med)}
+.chain .ar{flex:none;width:34px;height:2px;background:var(--line);position:relative}
+.chain .ar::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--line)}
+.rchip{display:inline-block;font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;cursor:pointer}
+.rchip:hover{border-color:var(--accent)}
+
+/* ===================== Frameworks (v4) ===================== */
+.fwchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.fw{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:650;border-radius:6px;padding:1px 6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;white-space:nowrap;line-height:1.6}
+.fw i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.fw:hover{border-color:var(--c)}
+.catcell .cat{font-size:12.5px}
+.bars.wide .row{grid-template-columns:minmax(120px,270px) 1fr 40px}
+.fwlist{display:grid;gap:6px}
+.fwlist .it{display:grid;grid-template-columns:170px 1fr;gap:2px 12px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.fwlist .it b{font-family:var(--mono);font-size:12px}.fwlist .it .why{grid-column:2;color:var(--muted);font-size:12.5px}
+@media(max-width:700px){.fwlist .it{grid-template-columns:1fr}.fwlist .it .why{grid-column:1}}
+/* ===================== Red / Blue (v4) ===================== */
+.grpchips{display:flex;gap:6px;flex-wrap:wrap}
+.grpchips{border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--panel);display:inline-flex;gap:0}.grpchips button{border:none;background:none;border-radius:5px;padding:5px 11px;color:var(--muted)}
+.grpchips button.on{background:var(--panel2);color:var(--text);font-weight:600}
+.grph{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:16px}
+.grph .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.grph .sub{font-size:12.5px;color:var(--muted);font-weight:400}
+.gbadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;border:1.5px solid var(--c);color:var(--text)}
+.gbadge svg{width:12px;height:12px;stroke:var(--c)}
+.tech{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--panel2);color:var(--text);text-decoration:none}
+.tech:hover{border-color:var(--accent)}
+.det{cursor:pointer}
+.det.Sim{background:var(--ok-bg);color:var(--ok)}
+.path.red{border-left-style:solid}.path.blue{border-left-style:double;border-left-width:6px}
+.path.flash{outline:3px solid var(--accent);outline-offset:3px;transition:outline .3s}
+.dtab td.st{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cols2{grid-template-columns:1fr}}
+.gap{border-left:4px solid var(--high);background:var(--panel2);padding:8px 10px;border-radius:6px;font-size:13px}
+
+/* ===================== Gateway ===================== */
+.gw{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.gw .gwh{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;padding:12px 14px;font-size:12.5px;border-bottom:1px solid var(--line)}
+.gw .gwh b{display:block;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.gw .gwbar{display:flex;gap:10px;align-items:center;padding:8px 14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.gw table td,.gw table th{font-size:12px;padding:6px 9px}
+.gw tr.bad td{background:var(--high-bg)}
+.gw.onlybad tr.okrow{display:none}
+.gw td.mono{font-family:var(--mono);word-break:break-all}
+details.gwd{margin-top:10px}details.gwd summary{cursor:pointer;color:var(--accent);font-weight:600}
+
+/* ===================== Correlacoes (grafo) ===================== */
+.gwrapper{display:grid;grid-template-columns:1fr 340px;gap:14px}
+/* v5: correlações em fluxos (uma linha por caminho, sem linhas cruzando) */
+.fgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin-bottom:10px}
+.fgh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;margin:2px 0 4px}
+.frow{display:flex;align-items:stretch;overflow-x:auto;padding:6px 1px;scrollbar-width:thin}
+.fnode{flex:0 0 auto;width:178px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel);color:var(--text);font-size:12.5px;line-height:1.35}
+.fnode:hover{border-color:var(--text)}.fnode.on{outline:2px solid var(--accent);outline-offset:1px}
+.fnode .ft{font-weight:600;font-size:13px;display:flex;gap:6px;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnode .ft i{width:8px;height:8px;border-radius:50%;flex:none}
+.fnode .fs{color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnode .fx{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.fnode .fx span{font-size:11px;border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--muted)}
+.fnode .fx span.bad{border-color:var(--crit);color:var(--crit-t)}
+.fnode.orig{width:118px}
+.fnode .fc{font-size:11.5px;color:var(--text)}.fnode .fo{font-size:11px;color:var(--muted)}
+.fnode.s0{border-color:var(--crit);background:var(--crit-bg)}.fnode.s1{border-color:var(--high);background:var(--high-bg)}.fnode.s2{border-color:var(--med)}.fnode.s3{border-color:var(--low)}
+.farr{flex:0 0 26px;align-self:center;height:1px;background:var(--line2);position:relative}
+.farr::after{content:"";position:absolute;right:-1px;top:-4px;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;border-left:7px solid var(--line2)}
+.fdet{border-top:1px solid var(--line);margin:4px 0 6px;padding:8px 2px 2px;font-size:12.5px}
+@media(max-width:700px){
+  .frow{flex-direction:column;align-items:stretch;overflow:visible;padding:8px 0}
+  .frow+.fdet+.frow{border-top:1px dashed var(--line2);margin-top:4px}
+  .fnode,.fnode.orig{width:auto}
+  .farr{flex:0 0 16px;width:1px;height:16px;align-self:flex-start;margin-left:22px}
+  .farr::after{right:auto;left:-4px;top:auto;bottom:-1px;border-top:7px solid var(--line2);border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:0}
+}
+.fdet .it{display:flex;gap:8px;align-items:baseline;padding:4px 0}
+@media(max-width:1000px){.gwrapper{grid-template-columns:1fr}}
+.gcanvas{position:relative;height:640px;padding:0;overflow:hidden;background:var(--panel)}
+@media(max-width:700px){.gcanvas{height:480px}}
+.gcanvas svg{width:100%;height:100%;touch-action:none;cursor:grab}
+.gcanvas svg.drag{cursor:grabbing}
+.gtools{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.gtools button{width:34px;height:34px;justify-content:center;padding:0;font-weight:700}
+.glegend{position:absolute;right:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;display:flex;gap:10px;flex-wrap:wrap;z-index:2;max-width:calc(100% - 70px)}
+.glegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.gnode text{font-size:11px;fill:var(--text);pointer-events:none}
+.gnode text.sub{fill:var(--muted);font-size:9.5px}
+.gnode .ic{font:600 9.5px var(--mono);fill:var(--text);letter-spacing:.02em}
+.gnode{cursor:pointer}
+.gnode.dim{opacity:.18}.gedge.dim{opacity:.08}
+.gedge{fill:none;stroke:var(--muted);stroke-opacity:.45;stroke-width:1.5}
+.gedge.hl{stroke:var(--accent);stroke-opacity:1;stroke-width:2.5}
+.gedge.risk{stroke:var(--crit);stroke-opacity:.7}
+.glabel{font-size:9.5px;fill:var(--muted)}
+.gpanel{max-height:640px;overflow:auto}
+.gpanel h4{margin:0 0 4px;font-size:15px;word-break:break-all}
+.gpanel ul{padding-left:18px;margin:6px 0}
+.gpanel li{margin:5px 0;font-size:12.5px}
+
+/* ===================== Ajuda / dialogos ===================== */
+.help{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;margin-left:4px;border-radius:50%;font-size:11px;font-weight:700;line-height:1;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;cursor:pointer;text-transform:none;letter-spacing:0;flex:none}
+.hero .help{background:rgba(255,255,255,.18);color:#fff}
+#helpPop{position:fixed;z-index:150;max-width:390px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:14px 16px 12px;font-size:13.5px;line-height:1.5;display:none}
+#helpPop.on{display:block}#helpPop h4{margin:0 26px 6px 0;font-size:14px}#helpPop p{margin:6px 0}#helpPop ul{margin:6px 0;padding-left:18px}
+#helpPop .x{position:absolute;top:8px;right:8px;border:none;background:none;font-size:18px;color:var(--muted);padding:2px 6px}
+@media(max-width:700px){#helpPop{left:10px!important;right:10px!important;bottom:10px!important;top:auto!important;max-width:none}}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:0;max-width:640px;width:calc(100% - 24px)}
+dialog::backdrop{background:rgba(5,10,20,.55)}
+.dlg{padding:18px 20px}.dlg h2{margin:0 0 4px;font-size:17px}
+.dlg fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:10px 12px}
+.dlg legend{font-weight:650;font-size:13px;padding:0 6px}
+.dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlg .warn-t{color:var(--med-t)}
+/* v6: troca de conta (site) e listas longas */
+.acctnav{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.acctnav select{max-width:260px;font-size:12.5px;padding:2px 6px;border-radius:6px;color:var(--text)}
+.acctnav a{color:var(--muted);text-decoration:none;white-space:nowrap}.acctnav a:hover{color:var(--accent);text-decoration:underline}
+.more{display:flex;justify-content:center;margin:10px 0 4px}
+.more button{font-size:13px}
+.grpnote{font-size:12.5px;color:var(--muted);margin-top:6px}
+table.mem td{vertical-align:top}table.mem td.res{max-width:360px}
+.capnote{font-size:12.5px;color:var(--med-t);background:var(--med-bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 10px}
+.dlg details{margin-top:8px}.dlg summary{cursor:pointer;color:var(--muted)}.dlg details[open] summary{margin-bottom:6px}
+@media(max-width:600px){.dlg .row2{grid-template-columns:1fr}}
+.dlg label{display:block;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.dlg input{width:100%}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media print{.hero nav,.filters,.pager,button,.gtools{display:none!important}section.tab{display:block!important;page-break-before:always}.sticky{position:static}}
+/* ===================== v5: superfícies e tipografia ===================== */
+body{font-size:14px;-webkit-font-smoothing:antialiased}
+button{border-radius:6px;padding:6px 10px}button:hover{border-color:var(--line2);background:var(--panel2)}
+button.primary:hover{background:var(--accent);filter:brightness(1.08)}
+input,select,textarea{border-radius:6px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card{border-radius:var(--radius);box-shadow:none;padding:16px 18px}
+.card h3{font-size:14px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:600;margin:0 0 12px}
+.card .sub{margin:-6px 0 12px;font-size:12.5px}
+.lead{background:none;border:none;padding:0 2px;margin:2px 0 14px;font-size:13px;align-items:center}
+.lead b{font-weight:600}
+.tile{cursor:pointer}.tile::before{display:none}
+.tile .top{font-weight:500;color:var(--muted);font-size:13px}
+.tile .top i.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tile .n{font-size:28px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tile .bar{height:4px;border-radius:2px}
+.tile:hover{border-color:var(--line2)}
+.ins{display:block}.inslist{margin:0;padding:0;list-style:none}.inslist li{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.inslist li:first-child{border-top:none;padding-top:0}
+.help{background:none;color:var(--muted);border:1px solid var(--line2);font-weight:500;width:17px;height:17px;font-size:10.5px}
+.help:hover{color:var(--accent);border-color:var(--accent);background:none}
+.path{border-left:1px solid var(--line)}.path.red,.path.blue{border-left-width:1px;border-left-style:solid}
+.grph{font-size:15px;margin:22px 2px 10px}.grph .ico{width:auto;height:auto;background:none!important}
+.segctl{display:inline-flex;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--panel)}
+.segctl button{border:none;background:none;padding:5px 11px;border-radius:5px;color:var(--muted)}
+.segctl button.on{background:var(--panel2);color:var(--text);font-weight:600}
+.persona{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px}
+#tab-overview.active{display:flex;flex-direction:column;gap:14px}#tab-overview .sp{display:none}
+#tab-overview .lead{margin-bottom:0}
+.grid.auto{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.nextlist{list-style:none;margin:0;padding:0}
+.nextlist li{display:grid;grid-template-columns:22px 1fr;gap:4px 10px;padding:11px 0;border-top:1px solid var(--line)}
+.nextlist li:first-child{border-top:none;padding-top:2px}
+.nextlist .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nextlist .res{font-family:var(--mono);font-size:12.5px}
+.nextlist .fix{color:var(--muted);font-size:12.5px;margin-top:2px}
+.nextlist .acts{display:flex;gap:12px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.link{border:none;background:none;padding:0;color:var(--accent);font-size:12.5px}.link:hover{background:none;text-decoration:underline}
+.nextlist input{margin-top:3px;width:16px;height:16px}
+
+.covlist{list-style:none;margin:0;padding:0}.covlist li{padding:7px 0;border-top:1px solid var(--line);font-size:13px}.covlist li:first-child{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="sticky">
+<header class="apptop">
+  <div class="hwrap">
+    <div class="htop">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg></div>
+      <div class="htitle">
+        <div class="acctnav" id="acctNav" hidden><a id="homeLink" href="#">Todas as contas</a><span aria-hidden="true">/</span><select id="acctSel" aria-label="Trocar de conta"></select></div>
+        <h1 id="title">__TITLE__</h1>
+        <div class="meta" id="hchips"></div>
+      </div>
+      <div class="hstats" id="hstats"></div>
+      <div class="hbtns">
+        <button id="saveBtn" class="save">Salvar no arquivo</button>
+        <button id="progBtn" title="Salvar, exportar ou sincronizar as marcações">Progresso</button>
+        <button id="themeBtn" title="Tema claro ou escuro" aria-label="Tema claro ou escuro"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <button id="printBtn" title="Imprimir ou salvar em PDF" aria-label="Imprimir"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></svg></button>
+        <button class="help" data-help="header" aria-label="Ajuda">?</button>
+      </div>
+    </div>
+    <div class="navrow">
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </div>
+</header>
+
+</div>
+<main>
+  <section class="tab active" id="tab-overview">
+    <div class="lead"><span>Itens em aberto da conta. Clique em qualquer gráfico para ver os achados por trás dele.</span><button class="help" data-help="tab-overview">?</button></div>
+    <div class="persona"><div class="segctl" id="persona" role="tablist" aria-label="Ver como"><button data-p="all">Tudo</button><button data-p="exec">Execução</button><button data-p="gest">Gestão</button><button data-p="aud">Auditoria</button></div><span class="small muted" id="personaHint"></span><button class="help" data-help="persona">?</button></div>
+    <div id="insights"></div>
+    <div class="grid auto"><div class="card" data-v="exec gest"><h3>Evolução por varredura <button class="help" data-help="evolucao">?</button></h3><div id="scanCmp" class="small" style="margin:-4px 0 10px"></div><div id="scanEvo"></div></div></div>
+    <div class="sp"></div>
+    <div class="grid g6" id="kpis"></div>
+    <div class="sp"></div>
+    <div class="grid auto">
+      <div class="card" data-v="exec gest"><h3>Acompanhamento <button class="help" data-help="acompanhamento">?</button></h3><div class="bars" id="barSt"></div><h3 style="margin-top:16px">Em aberto por responsável</h3><div class="bars" id="barOwner"></div></div>
+      <div class="card" data-v="exec gest"><h3>Próximas ações <button class="help" data-help="prioridades">?</button></h3><p class="sub">Os cinco itens mais urgentes. Ao marcar um, o seguinte entra na lista.</p><ol class="nextlist" id="topList"></ol></div>
+      <div class="card" data-v="gest aud"><h3>Resumo executivo <button class="help" data-help="resumo">?</button></h3><div class="md" id="execSummary"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="grid auto">
+      <div class="card" data-v="exec gest"><h3>Em aberto por criticidade <button class="help" data-help="donut-sev">?</button></h3><div id="donutSev"></div></div>
+      <div class="card" data-v="gest"><h3>Progresso de correção <button class="help" data-help="gauge-prog">?</button></h3><div id="gaugeProg"></div></div>
+      <div class="card" data-v="aud"><h3>Achados por fonte <button class="help" data-help="por-fonte">?</button></h3><div id="donutSrc"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="grid auto">
+      <div class="card" data-v="exec"><h3>Por serviço <button class="help" data-help="por-servico">?</button></h3><div class="hlegend" data-sevlegend></div><div class="bars" id="barService"></div></div>
+      <div class="card" data-v="exec aud"><h3>Por categoria <button class="help" data-help="por-categoria">?</button></h3><div class="hlegend" data-sevlegend></div><div class="bars" id="barCategory"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="grid auto">
+      <div class="card" data-v="gest aud"><h3>Em aberto por framework <button class="help" data-help="fw-overview">?</button></h3><div class="hlegend" data-sevlegend></div><div class="bars wide" id="barFw"></div></div>
+      <div class="card" data-v="aud"><h3>Controles mais afetados <button class="help" data-help="fw-controles">?</button></h3><div class="hlegend" data-sevlegend></div><div class="bars wide" id="barCtrl"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="grid auto">
+      <div class="card" data-v="exec"><h3>Mapa de calor: categoria × região <button class="help" data-help="heatmap">?</button></h3><div id="heatCatReg"></div></div>
+      <div class="card" data-v="gest aud"><h3>Pilares Well-Architected <button class="help" data-help="pilares">?</button></h3><div class="hlegend" data-sevlegend></div><div class="bars" id="barPillar"></div><div class="sp"></div><h3>Por conta</h3><div class="bars" id="barAccount"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="grid auto">
+      <div class="card" data-v="aud"><h3>Cobertura das ferramentas nativas <button class="help" data-help="cov-rings">?</button></h3><div id="covRings"></div></div>
+      <div class="card" data-v="aud exec"><h3>Lacunas de cobertura <button class="help" data-help="lacunas">?</button></h3><div id="covAlerts"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-findings">
+    <div class="lead"><span>Um problema por linha. Mude o status quando atuar; itens encerrados vão para a aba Encerrados. As etiquetas ZT, DeP, NIST, ISO e OWASP mostram os controles afetados.</span><button class="help" data-help="tab-findings">?</button></div>
+    <div class="grid g4" id="fSummary"></div>
+    <div class="sp"></div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Buscar em recurso, problema, correção, ARN, CVE, ID…" aria-label="Buscar">
+      <span id="sevChips"></span>
+    </div>
+    <div class="filters">
+      <select id="fAccount"></select><select id="fService"></select><select id="fCategory"></select><select id="fSource"></select><select id="fRegion"></select><select id="fStatus" aria-label="Status"><option value="">Status: abertos</option><option value="*">Status: todos</option><option value="open">Aberto</option><option value="doing">Em andamento</option><option value="blocked">Parado</option><option value="done">Resolvido</option><option value="cancelled">Cancelado</option><option value="fp">Falso positivo</option><option value="accepted">Risco aceito</option></select><select id="fOwner" aria-label="Responsável"></select><select id="fFw" aria-label="Framework"></select><select id="fCtrl" aria-label="Controle"></select><button class="help" data-help="fw-filtro">?</button>
+      <label class="ck"><input type="checkbox" id="fDone"> mostrar encerrados</label>
+      <label class="ck"><input type="checkbox" id="fDup"> mostrar duplicados</label><button class="help" data-help="duplicados">?</button>
+      <label class="ck"><input type="checkbox" id="cExtra"> colunas extras</label>
+      <span style="flex:1"></span>
+      <button id="clearBtn">Limpar filtros</button><button id="csvBtn">CSV</button><button id="jsonBtn">JSON</button><button class="help" data-help="filtros">?</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr id="fhead"></tr></thead><tbody id="fbody"></tbody></table></div>
+    <div class="pager"><span id="pinfo"></span><span><select id="psize"><option>25</option><option selected>50</option><option>100</option><option>250</option><option value="100000">Todos</option></select> <button id="prev">‹ Anterior</button> <button id="next">Próxima ›</button></span></div>
+  </section>
+
+  <section class="tab" id="tab-paths">
+    <div class="lead"><span>Cadeias de achados (Correlação), técnicas de ataque possíveis na conta (Red Team) e se você as detectaria (Blue Team). Nenhum ataque é executado.</span><button class="help" data-help="tab-paths">?</button></div>
+    <div class="grid g4" id="pathTiles"></div>
+    <div class="sp"></div>
+    <div class="filters"><span class="grpchips" id="grpChips"></span><span style="flex:1"></span><label class="ck"><input type="checkbox" id="pDone"> mostrar encerrados</label><button class="help" data-help="grupos">?</button></div>
+    <div id="paths"></div>
+  </section>
+
+  <section class="tab" id="tab-graph">
+    <div class="lead"><span>Como os recursos se ligam, da internet até os dados. A cor de cada caixa é o pior achado em aberto nela.</span><button class="help" data-help="tab-graph">?</button></div>
+    <div class="persona"><div class="segctl" id="gMode" role="tablist" aria-label="Modo"><button data-m="flow">Fluxos</button><button data-m="map">Mapa completo</button></div><span class="small muted" id="gModeHint"></span></div>
+    <div id="gFlowView">
+      <div class="filters">
+        <input type="search" id="fq" placeholder="Buscar recurso nos fluxos…">
+        <select id="fOrigin"><option value="">Todas as origens</option></select>
+        <label class="ck"><input type="checkbox" id="fOnly" checked> só fluxos com achado em aberto</label>
+        <button class="help" data-help="fluxos">?</button>
+      </div>
+      <div class="small muted" id="fSum" style="margin:0 2px 10px"></div>
+      <div class="capnote" id="fNote" hidden></div>
+      <div id="flows"></div>
+    </div>
+    <div id="gMapView" hidden>
+    <div class="filters">
+      <input type="search" id="gq" placeholder="Buscar recurso no grafo…">
+      <label class="ck"><input type="checkbox" id="gReach" checked> só o que é alcançável de fora</label>
+      <label class="ck"><input type="checkbox" id="gFind"> só nós com achados</label>
+      <label class="ck"><input type="checkbox" id="gLabels"> rótulos nas conexões</label>
+      <select id="gTier"><option value="">Todas as camadas</option></select>
+      <label class="ck" id="gAllL" hidden><input type="checkbox" id="gAll"> mostrar todos (pode ficar lento)</label>
+    </div>
+    <div class="capnote" id="gNote" hidden></div>
+    <div class="gwrapper">
+      <div class="card gcanvas" id="gcanvas">
+        <div class="gtools"><button id="gIn" title="Aproximar">+</button><button id="gOut" title="Afastar">−</button><button id="gFit" title="Ajustar">⤢</button></div>
+        <svg id="gsvg" role="img" aria-label="Grafo de correlações entre recursos"></svg>
+        <div class="glegend" id="glegend"></div>
+      </div>
+      <div class="card gpanel" id="gpanel"></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-exposure">
+    <div class="lead"><span>Recursos que a internet alcança, com o motivo, o estado das proteções e a correção.</span><button class="help" data-help="tab-exposure">?</button></div>
+    <div class="grid g3">
+      <div class="card"><h3>Itens expostos por tipo</h3><div class="bars" id="xByType"></div></div>
+      <div class="card"><h3>Por criticidade (em aberto)</h3><div id="xDonut"></div></div>
+      <div class="card"><h3>Proteções ausentes <button class="help" data-help="x-gaps">?</button></h3><div class="bars" id="xGaps"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="filters"><input type="search" id="qx" placeholder="Filtrar superfície exposta…"><label class="ck"><input type="checkbox" id="xDone"> mostrar encerrados</label></div>
+    <div class="tablewrap"><table><thead><tr><th class="cb">✓</th><th>Criticidade</th><th>Conta</th><th>Tipo</th><th>Recurso</th><th>Região</th><th>Endpoint</th><th>Apontamento <button class="help" data-help="x-apontamento">?</button></th><th>Motivo <button class="help" data-help="x-motivo">?</button></th><th>Correção</th></tr></thead><tbody id="xbody"></tbody></table></div>
+  </section>
+
+  <section class="tab" id="tab-versions">
+    <div class="lead"><span>Versão em uso, versão mais recente e fim de suporte de cada componente.</span><button class="help" data-help="tab-versions">?</button></div>
+    <div class="grid g2">
+      <div class="card"><h3>Status das versões</h3><div id="vDonut"></div></div>
+      <div class="card"><h3>Componentes com pendência por serviço</h3><div class="bars" id="vBars"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="filters"><input type="search" id="qv" placeholder="Filtrar por serviço, recurso, versão, CVE…"><select id="fvStatus"></select><label class="ck"><input type="checkbox" id="vDone"> mostrar encerrados</label></div>
+    <div class="tablewrap"><table><thead><tr><th class="cb">✓</th><th>Conta</th><th>Serviço</th><th>Recurso</th><th>Região</th><th>Componente</th><th>Atual</th><th>Mais recente</th><th>Status</th><th>Fim suporte</th><th>CVEs / notas</th></tr></thead><tbody id="vbody"></tbody></table></div>
+  </section>
+
+  <section class="tab" id="tab-coverage">
+    <div class="lead"><span>O que existe na conta e o que a auditoria conseguiu ler.</span><button class="help" data-help="tab-coverage">?</button></div>
+    <div class="grid" id="coverage"></div>
+  </section>
+
+  <section class="tab" id="tab-done">
+    <div class="lead"><span>Itens encerrados (resolvido, cancelado, falso positivo ou risco aceito), com responsável, observação e histórico. Mude o status para reabrir.</span><button class="help" data-help="tab-done">?</button></div>
+    <div class="grid g3">
+      <div class="card"><h3>Progresso geral</h3><div id="dGauge"></div></div>
+      <div class="card"><h3>Encerrados por status</h3><div class="bars" id="dSt"></div><h3 style="margin-top:16px">Resolvidos por criticidade</h3><div class="bars" id="dSev"></div></div>
+      <div class="card"><h3>Resolvidos por dia</h3><div id="dDays"></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="filters"><input type="search" id="qd" placeholder="Filtrar resolvidos…"><span style="flex:1"></span><button id="dCsv">Exportar CSV</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Status</th><th>Tipo</th><th>Criticidade</th><th>Serviço</th><th>Item</th><th>Responsável</th><th>Encerrado em</th><th>Por</th><th>Observação</th></tr></thead><tbody id="dbody"></tbody></table></div>
+    <div class="sp"></div>
+    <div class="card"><h3>Histórico de ações <button class="help" data-help="historico">?</button></h3><div class="tablewrap"><table><thead><tr><th>Quando</th><th>Ação</th><th>Por</th><th>Item</th></tr></thead><tbody id="dlog"></tbody></table></div></div>
+  </section>
+</main>
+
+<div id="tip"></div>
+<div id="helpPop" role="dialog" aria-modal="false"><button class="x" aria-label="Fechar">×</button><h4></h4><div class="body"></div></div>
+<datalist id="owners"></datalist>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="progDlg"><div class="dlg">
+  <h2>Progresso das correções</h2>
+  <div class="muted small" id="progInfo"></div>
+  <fieldset><legend>Quem está marcando</legend>
+    <label for="pName">Seu nome (gravado em cada item marcado)</label><input id="pName" placeholder="ex.: Ana (SRE)">
+  </fieldset>
+  <fieldset id="fsSave"><legend>Salvar e compartilhar</legend>
+    <div class="small muted">Cada marcação fica neste navegador na hora. Para gravar dentro do próprio arquivo, use <b>Salvar no arquivo</b> (Chrome ou Edge no computador): você escolhe este HTML uma vez e as próximas marcações são gravadas nele.</div>
+    <div class="acts">
+      <button id="pLink" class="primary">Salvar no arquivo</button>
+      <button id="pSaveHtml">Baixar HTML com progresso</button>
+      <button id="pExport">Exportar audit-status.json</button>
+      <button id="pImport">Importar .json</button><input type="file" id="pFile" accept=".json,application/json" hidden>
+      <button class="help" data-help="persistencia">?</button>
+    </div>
+  </fieldset>
+  <fieldset id="fsTeam"><legend>Equipe: sincronizar com o GitHub</legend>
+    <div class="small muted" id="gIntro"></div>
+    <details id="gAdv"><summary class="small">Repositório, branch e arquivo</summary><div class="row2">
+      <div><label for="gRepo">Repositório (dono/repo)</label><input id="gRepo" placeholder="empresa/seguranca-aws"></div>
+      <div><label for="gBranch">Branch do status</label><input id="gBranch" placeholder="audit-status"></div>
+      <div><label for="gPath">Arquivo</label><input id="gPath" placeholder="status/111122223333.json"></div>
+      <div><label for="gApi">Servidor da API</label><input id="gApi" placeholder="https://api.github.com"></div>
+    </div></details>
+    <label for="gToken" style="margin-top:8px">Seu token (fine-grained, só este repositório, Contents: leitura e escrita)</label><input id="gToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <div class="acts"><button id="gSync" class="primary">Conectar e sincronizar</button><button id="gForget">Esquecer token</button><button class="help" data-help="github">?</button></div>
+    <div class="small" id="gStatus" role="status"></div>
+  </fieldset>
+  <div class="acts" style="justify-content:space-between"><button id="pReset">Limpar progresso deste navegador</button><button id="pClose" class="primary">Fechar</button></div>
+</div></dialog>
+
+<script id="audit-data" type="application/json">__DATA__</script>
+<script id="audit-status" type="application/json">__STATUS__</script>
+<script>
+// Copia "limpa" da pagina (antes de qualquer renderizacao) para "Baixar HTML com progresso".
+const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+(function(){
+"use strict";
+/* =====================================================================
+   1. DADOS E UTILITARIOS
+   ===================================================================== */
+const DATA = JSON.parse(document.getElementById("audit-data").textContent);
+const SEV = ["CRITICAL","HIGH","MEDIUM","LOW","INFO"];
+const SEV_PT = {CRITICAL:"Crítica",HIGH:"Alta",MEDIUM:"Média",LOW:"Baixa",INFO:"Info"};
+const SEV_W = {CRITICAL:10,HIGH:5,MEDIUM:2,LOW:1,INFO:0};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const el = (tag, attrs, html) => { const e=document.createElement(tag); if(attrs) for(const k in attrs) e.setAttribute(k, attrs[k]); if(html!==undefined) e.innerHTML=html; return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SEVC = s => css({CRITICAL:"--crit",HIGH:"--high",MEDIUM:"--med",LOW:"--low",INFO:"--info"}[s]||"--info");
+const CAT = i => css("--s"+((i%8)+1));
+const F = DATA.findings || [];
+const acctLabel = f => f.account_alias ? `${f.account_alias} (${f.account_id})` : f.account_id;
+const helpBtn = k => `<button class="help" data-help="${k}" aria-label="O que é isto?">?</button>`;
+const fmt = n => Number(n||0).toLocaleString("pt-BR");
+const pct = (a,b) => b ? Math.round(a*100/b) : 0;
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2400); };
+const accounts=[...new Set(F.map(acctLabel).concat((DATA.runs||[]).map(r=>r.account_alias?`${r.account_alias} (${r.account_id})`:r.account_id)))].filter(Boolean);
+
+/* =====================================================================
+   2. PROGRESSO (checkboxes) — persistencia em camadas
+      embutido no HTML  <  arquivo audit-status.json ao lado  <  navegador (localStorage)  <  GitHub
+      Cada item guarda {done, at, by, note, label, type, sev, svc}; vence o registro com "at" mais recente.
+   ===================================================================== */
+const REPORT_KEY = "aws-audit-status:" + accounts.map(a=>a.replace(/.*\(|\)/g,"")).sort().join(",");
+const SET_KEY = "aws-audit-settings";
+let ST = {version:2, items:{}, log:[]};
+let SETTINGS = {name:"", tokens:{}};  // v6: token por servidor da API; repositório/branch/arquivo ficam por relatório (GHC)
+const sources = [];
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+/* v6: junção por campo. Cada item guarda em "fat" quando status, responsável e observação mudaram.
+   Se duas pessoas mexem no mesmo item (uma no status, outra na observação), as duas mudanças ficam.
+   No mesmo campo vence a mais recente. Itens antigos, sem "fat", seguem a regra do item inteiro mais recente. */
+const FGROUPS={status:["status","done","accepted","reopened","confirmed","auto"], owner:["owner"], note:["note"]};
+const stable=o=>JSON.stringify(o, (k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+function mergeItem(cur, v){
+  if(!cur) return v;
+  const newer = String(v.at||"") > String(cur.at||"");
+  if(!(v.fat && cur.fat)) return newer ? v : cur;
+  const [o,n] = newer ? [cur,v] : [v,cur];
+  const m = Object.assign({}, o, n, {fat:{}});
+  for(const [g,fs] of Object.entries(FGROUPS)){
+    const tv=String(v.fat[g]||""), tc=String(cur.fat[g]||"");
+    const src = tv>tc ? v : tv<tc ? cur : n;
+    fs.forEach(f=>{ if(f in src) m[f]=src[f]; else delete m[f]; });
+    if(tv||tc) m.fat[g] = tv>tc ? tv : tc;
+  }
+  return m;
+}
+let MERGED=[];
+function mergeStatus(src, name){
+  if(!src || !src.items) return 0; let n=0; MERGED=[];
+  for(const [k,v] of Object.entries(src.items)){ const cur=ST.items[k]; const m=mergeItem(cur,v); if(!cur || (m!==cur && stable(m)!==stable(cur))){ ST.items[k]=m; n++; MERGED.push(k); } }
+  const seen=new Set(ST.log.map(e=>e.at+"|"+e.k+"|"+e.action)); (src.log||[]).forEach(e=>{ const key=e.at+"|"+e.k+"|"+e.action; if(!seen.has(key)){ seen.add(key); ST.log.push(e); } }); ST.log.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  if(name) sources.push(`${name} (${Object.keys(src.items).length})`);
+  return n;
+}
+try{ mergeStatus(JSON.parse(document.getElementById("audit-status").textContent), "embutido no HTML"); }catch(e){}
+mergeStatus(lsGet(REPORT_KEY), "navegador");
+// v5: marcações feitas com o id antigo (v4, que incluía o texto do problema) passam para o id novo
+(DATA.findings||[]).forEach(f=>{ if(f.legacy_id){ const o="f:"+f.legacy_id, n="f:"+f.id; if(ST.items[o]&&(!ST.items[n]||String(ST.items[o].at)>String(ST.items[n].at||""))){ ST.items[n]=ST.items[o]; } delete ST.items[o]; } });
+const SET0 = lsGet(SET_KEY)||{}; SETTINGS.name=SET0.name||""; SETTINGS.tokens=Object.assign({}, SET0.tokens||{});
+if(SET0.gh && SET0.gh.token && !SETTINGS.tokens["https://api.github.com"]) SETTINGS.tokens["https://api.github.com"]=SET0.gh.token;  // v5 -> v6
+function storeSettings(){ lsSet(SET_KEY, {name:SETTINGS.name, tokens:SETTINGS.tokens}); }
+// v6: onde o status da equipe fica no GitHub. Ordem: padrão < definido no build (--gh-repo) < alterado neste navegador
+const ACCT_IDS = accounts.map(a=>a.replace(/.*\(|\)/g,"")).sort();
+const GH_KEY = "aws-audit-gh:" + ACCT_IDS.join(",");
+const GH_DEF = {api:"https://api.github.com", repo:"", branch:"audit-status", path:"status/"+(ACCT_IDS.length===1?ACCT_IDS[0]:"consolidado-"+ACCT_IDS.join("-"))+".json"};
+const GH_OLD = (SET0.gh && SET0.gh.repo) ? {repo:SET0.gh.repo, branch:SET0.gh.branch||"main", path:SET0.gh.path||"audit-status.json"} : {};
+let GHC = Object.assign({}, GH_DEF, (DATA.sync && DATA.sync.provider==="github") ? DATA.sync : GH_OLD, lsGet(GH_KEY)||{});
+const isDone = k => !!(ST.items[k] && ST.items[k].done);
+// v6: status de acompanhamento. "done" (booleano) continua existindo e vale true para os status encerrados.
+const STS={open:{l:"Aberto"},doing:{l:"Em andamento"},blocked:{l:"Parado"},done:{l:"Resolvido"},cancelled:{l:"Cancelado"},fp:{l:"Falso positivo"},accepted:{l:"Risco aceito"}};
+const CLOSED=new Set(["done","cancelled","fp","accepted"]);
+const statusOf=k=>{ const it=ST.items[k]; if(!it) return "open"; return STS[it.status]?it.status:(it.accepted?"accepted":it.done?"done":"open"); };
+const ownerOf=k=>(ST.items[k]||{}).owner||"";
+const stSel=k=>{ const s=statusOf(k); return `<select class="stsel st-${s}" data-k="${esc(k)}" aria-label="Status">${Object.entries(STS).map(([v,o])=>`<option value="${v}"${v===s?" selected":""}>${o.l}</option>`).join("")}</select>`; };
+function logEv(k, action, extra){ ST.log.push(Object.assign({at:new Date().toISOString(), k, action, by:SETTINGS.name||"", label:(ST.items[k]||{}).label||""}, extra||{})); }
+function setStatus(k, s, meta){
+  const prev=ST.items[k]||{}, before=statusOf(k);
+  const now=new Date().toISOString();
+  const it=Object.assign({}, prev, meta||{}, {status:s, done:CLOSED.has(s), at:now, by:SETTINGS.name||prev.by||"", fat:Object.assign({}, prev.fat, {status:now})});
+  if(s==="accepted") it.accepted=true; else delete it.accepted;
+  if(CLOSED.has(s)) delete it.reopened; else { delete it.confirmed; delete it.auto; }
+  if(!it.owner && SETTINGS.name && (s==="doing"||s==="blocked")){ it.owner=SETTINGS.name; it.fat.owner=now; }
+  ST.items[k]=it; logEv(k, `${STS[before].l} → ${STS[s].l}`);
+  persist(); renderAll(true); toast("Status: "+STS[s].l);
+}
+function setDone(k, done, meta){ setStatus(k, done?"done":"open", meta); }
+function setOwner(k, owner, meta){ const prev=ST.items[k]||{done:false}; const o=String(owner||"").trim(); if((prev.owner||"")===o) return;
+  const now=new Date().toISOString(); ST.items[k]=Object.assign({},prev,meta||{},{owner:o, at:now, by:SETTINGS.name||prev.by||"", fat:Object.assign({}, prev.fat, {owner:now})}); logEv(k, o?"responsável: "+o:"responsável removido"); persist(); renderAll(true); toast(o?"Responsável: "+o:"Responsável removido"); }
+function setNote(k, note, meta){ const prev=ST.items[k]||{done:false}; const now=new Date().toISOString(); ST.items[k]=Object.assign({},prev,meta||{},{note, at:now, by:SETTINGS.name||prev.by||"", fat:Object.assign({}, prev.fat, {note:now})}); logEv(k,"nota",{note:String(note).slice(0,200)}); persist(); }
+function setAccepted(k, on, meta){ setStatus(k, on?"accepted":"open", meta); }
+// metadados de cada tipo de item, usados pelo controle de status em qualquer aba
+function metaFor(k){ const t=k.slice(0,1), id=k.slice(2);
+  if(t==="f"){ const f=fById[id]; return f?metaOf(f):{}; }
+  if(t==="x"){ const x=(DATA.exposure||[]).find(y=>y.id===id); return x?{type:"Superfície exposta",label:`${x.type} · ${x.resource}`,sev:x.severity||"MEDIUM",svc:x.type,acct:x.account_alias||x.account_id}:{}; }
+  if(t==="p"){ const q=(DATA.attack_paths||[]).find(y=>y.id===id); return q?pathMeta(q):{}; }
+  if(t==="v"){ const v=(DATA.versions||[]).find(y=>y.id===id); return v?{type:"Versão",label:`${v.service} · ${v.resource} · ${v.component} ${v.current}`,sev:vclass(v.status)==="ok"?"INFO":vclass(v.status),svc:v.service,acct:v.account_alias||v.account_id}:{}; }
+  return {}; }
+document.addEventListener("change",e=>{ const t=e.target; if(!t.matches) return;
+  if(t.matches("select.stsel")) setStatus(t.dataset.k, t.value, metaFor(t.dataset.k));
+  else if(t.matches("input.owner")) setOwner(t.dataset.k, t.value, metaFor(t.dataset.k));
+  else if(t.matches("textarea.obs")){ setNote(t.dataset.k, t.value, metaFor(t.dataset.k)); toast("Observação salva"); } });
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("select.stsel")) e.stopPropagation(); });
+function ownersAll(){ const o=new Set(Object.values(ST.items).map(v=>v.owner).filter(Boolean)); if(SETTINGS.name) o.add(SETTINGS.name); return [...o].sort((a,b)=>a.localeCompare(b,"pt-BR")); }
+function renderOwners(){ $("#owners").innerHTML=ownersAll().map(o=>`<option value="${esc(o)}">`).join("");
+  const sel=$("#fOwner"); const cur=st.owner; sel.innerHTML=`<option value="">Responsável: todos</option><option value="-">Sem responsável</option>`+ownersAll().map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join(""); sel.value=cur; }
+const trackBox=k=>`<div class="track"><label>Status ${stSel(k)}</label><label>Responsável <input class="owner" data-k="${esc(k)}" list="owners" value="${esc(ownerOf(k))}" placeholder="Quem cuida"></label><label class="obsl">Observação <textarea class="obs" data-k="${esc(k)}" placeholder="Ticket, PR, motivo, próximo passo…">${esc((ST.items[k]||{}).note||"")}</textarea></label></div>`;
+function persist(){ lsSet(REPORT_KEY, ST); FS.dirty=!ghOn(); if(FS.handle){ FS.dirty=true; clearTimeout(FS.t); FS.t=setTimeout(()=>writeFile(false), 700); }
+  if(ghOn()){ GH.pend++; ghSchedule(1500); } renderSaveState(); }
+// v5: gravar as marcações dentro do próprio arquivo HTML (Chrome e Edge no computador).
+// Na primeira vez a pessoa escolhe o arquivo; o acesso fica guardado (IndexedDB) e cada marcação regrava o arquivo.
+const FS={handle:null, dirty:false, last:null, can:("showOpenFilePicker" in window), need:false, t:null};
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("aws-audit-files",1); r.onupgradeneeded=()=>r.result.createObjectStore("h"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbPut(v){ try{ const db=await idb(); db.transaction("h","readwrite").objectStore("h").put(v,REPORT_KEY); }catch(e){} }
+async function idbGetH(){ try{ const db=await idb(); return await new Promise(res=>{ const q=db.transaction("h").objectStore("h").get(REPORT_KEY); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+function htmlWithProgress(){ ST.updated=new Date().toISOString(); const j=JSON.stringify(ST).replace(/</g,"\\u003c"); return PRISTINE.replace(/(<script id="audit-status" type="application\/json">)[\s\S]*?(<\/script>)/, (m,a,b)=>a+j+b); }
+async function writeFile(ask){
+  if(!FS.handle) return false;
+  try{
+    let perm=await FS.handle.queryPermission({mode:"readwrite"});
+    if(perm!=="granted" && ask) perm=await FS.handle.requestPermission({mode:"readwrite"});
+    if(perm!=="granted"){ FS.need=true; renderSaveState(); return false; }
+    const w=await FS.handle.createWritable(); await w.write(htmlWithProgress()); await w.close();
+    FS.dirty=false; FS.need=false; FS.last=new Date(); renderSaveState(); return true;
+  }catch(e){ FS.need=true; renderSaveState(); toast("Não consegui gravar no arquivo: "+e.message); return false; }
+}
+async function linkFile(){
+  if(!FS.can){ saveHtmlWithProgress(); return; }
+  try{
+    const [h]=await window.showOpenFilePicker({types:[{description:"Relatório HTML",accept:{"text/html":[".html",".htm"]}}]});
+    const txt=await (await h.getFile()).text();
+    const ids=accounts.map(a=>a.replace(/.*\(|\)/g,""));
+    if(!/id="audit-data"/.test(txt) || !ids.every(id=>txt.includes(id))){ toast("Esse arquivo não é este relatório. Escolha o HTML que está aberto."); return; }
+    FS.handle=h; await idbPut(h); await writeFile(true); toast("Pronto: as marcações agora são gravadas neste arquivo.");
+  }catch(e){ if(e.name!=="AbortError") toast("Não foi possível usar o arquivo: "+e.message); }
+}
+function renderSaveState(){
+  const b=$("#saveBtn"); if(!b) return;
+  const pend=Object.keys(ST.items).length;
+  if(GHC.repo){ ghRenderState(b); return; }
+  if(FS.handle && !FS.need){ b.className="save ok"; b.textContent=FS.dirty?"Salvando…":(FS.last?`Salvo no arquivo ${FS.last.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}`:"Salvo no arquivo"); b.title="As marcações são gravadas dentro deste HTML a cada alteração."; }
+  else if(FS.handle && FS.need){ b.className="save warn"; b.textContent="Continuar salvando no arquivo"; b.title="O navegador pede permissão de novo depois de reabrir. Clique para liberar."; }
+  else if(FS.can){ b.className="save"+(FS.dirty?" warn":""); b.textContent=FS.dirty?"Salvar no arquivo (alterações só no navegador)":"Salvar no arquivo"; b.title="Escolha este HTML uma vez; depois cada marcação é gravada nele."; }
+  else { b.className="save"+(FS.dirty?" warn":""); b.textContent=FS.dirty?"Baixar com progresso (alterações só no navegador)":"Baixar com progresso"; b.title="Este navegador não grava direto no arquivo. Baixe a cópia com as marcações e substitua o arquivo."; }
+  void pend;
+}
+idbGetH().then(h=>{ if(h){ FS.handle=h; h.queryPermission({mode:"readwrite"}).then(p=>{ FS.need=p!=="granted"; renderSaveState(); }).catch(()=>{}); } });
+// arquivo audit-status.json ao lado da pagina (GitHub Pages, S3, nginx…)
+if(/^https?:/.test(location.protocol) && !DATA.site){  // no site (v6) o status vem do GitHub, não de um arquivo ao lado
+  fetch("audit-status.json", {cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j && mergeStatus(j,"audit-status.json do site")) { lsSet(REPORT_KEY, ST); renderAll(true); } }).catch(()=>{});
+}
+/* v6: EQUIPE NO GITHUB
+   O status de todos fica num JSON do repositório (padrão: branch audit-status, arquivo status/<conta>.json).
+   Leitura e gravação pela API do GitHub com o token de cada pessoa (fica só neste navegador).
+   - primeira gravação: cria a branch (a partir da branch padrão) e o arquivo
+   - gravação: lê a versão atual, junta por item (vence o "at" mais recente), grava com o sha lido;
+     se outra pessoa gravou no meio (409/422), repete
+   - leitura a cada 60 s com If-None-Match (resposta 304 não consome limite da API) e ao voltar para a aba
+   - só grava em repositório privado ou interno: o status traz recurso e problema de cada achado */
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const GH = {sha:null, etag:null, last:null, err:"", busy:false, dirty:false, pend:0, t:null, login:"", blocked:false, checked:false, renderPending:false, remoteBy:""};
+const ghToken = () => SETTINGS.tokens[GHC.api] || "";
+const ghOn = () => !!(GHC.repo && ghToken() && !GH.blocked);
+const encP = p => String(p).split("/").map(encodeURIComponent).join("/");
+const repoP = () => "/repos/" + encP(GHC.repo);
+const fileP = () => repoP() + "/contents/" + encP(GHC.path);
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+function ghApi(method, p, body, hdr){
+  return fetch(GHC.api.replace(/\/+$/,"") + p, {method, cache:"no-store",
+    headers:Object.assign({"Accept":"application/vnd.github+json","Authorization":`Bearer ${ghToken()}`,"X-GitHub-Api-Version":"2022-11-28"}, body?{"Content-Type":"application/json"}:{}, hdr||{}),
+    body: body?JSON.stringify(body):undefined});
+}
+async function ghErr(r){ let m=""; try{ m=(await r.json()).message||""; }catch(e){}
+  const hint={401:"token inválido ou expirado", 403:"token sem permissão de escrita neste repositório, ou aprovação/SSO pendente na organização", 404:"repositório não encontrado ou o token não tem acesso a ele"}[r.status];
+  return new Error(`GitHub ${r.status}: ${hint||m||"erro"}`); }
+async function ghRead(useEtag){
+  const q = fileP() + "?ref=" + encodeURIComponent(GHC.branch);
+  const r = await ghApi("GET", q, null, useEtag && GH.etag ? {"If-None-Match":GH.etag} : null);
+  if(r.status===304) return {same:true};
+  if(r.status===404) return {missing:true};
+  if(!r.ok) throw await ghErr(r);
+  const j = await r.json(); GH.etag = r.headers.get("ETag"); GH.sha = j.sha;
+  let txt = j.content ? b64d(j.content) : "";
+  if(!txt && j.size){ const r2 = await ghApi("GET", q, null, {"Accept":"application/vnd.github.raw+json"}); if(!r2.ok) throw await ghErr(r2); txt = await r2.text(); }  // arquivo acima de 1 MB
+  return {data: txt ? JSON.parse(txt) : null, sha: j.sha};
+}
+async function ghEnsureBranch(){
+  let r = await ghApi("GET", repoP() + "/branches/" + encP(GHC.branch));
+  if(r.ok) return false;
+  if(r.status!==404) throw await ghErr(r);
+  r = await ghApi("GET", repoP()); if(!r.ok) throw await ghErr(r);
+  const repo = await r.json();
+  r = await ghApi("GET", repoP() + "/git/ref/heads/" + encP(repo.default_branch)); if(!r.ok) throw await ghErr(r);
+  const ref = await r.json();
+  r = await ghApi("POST", repoP() + "/git/refs", {ref:"refs/heads/" + GHC.branch, sha: ref.object.sha});
+  if(!r.ok && r.status!==422) throw await ghErr(r);  // 422: outra pessoa criou a branch ao mesmo tempo
+  return true;
+}
+const localAhead = d => Object.entries(ST.items).some(([k,v])=>{ const o=(d&&d.items||{})[k]; return !o || stable(mergeItem(o,v))!==stable(o); });
+function applyRemote(d, inPush){
+  if(!d || !d.items) return 0;
+  const n = mergeStatus(d), changed = MERGED.slice();
+  if(!inPush && localAhead(d)) ghSchedule(1500);
+  if(n){ lsSet(REPORT_KEY, ST);
+    const who = [...new Set(changed.map(k=>d.items[k].by).filter(x=>x && x!==SETTINGS.name))];
+    if(who.length){ GH.remoteBy = who.join(", ");
+      const one = changed.length===1 ? ST.items[changed[0]] : null;
+      toast(one ? `${one.by}: ${STS[statusOf(changed[0])].l} · ${(l=>l.length>70?l.slice(0,68)+"…":l)(String(one.label||""))}` : `${GH.remoteBy} atualizou ${n} ${n>1?"itens":"item"}`); }
+    safeRender(); }
+  return n;
+}
+function safeRender(){  // não redesenha enquanto a pessoa digita
+  const a = document.activeElement;
+  if(a && a.matches && a.matches("textarea.obs, input.owner, input#q")){ GH.renderPending = true; return; }
+  renderAll(true);
+}
+document.addEventListener("focusout", ()=>{ if(GH.renderPending) setTimeout(()=>{ const a=document.activeElement; if(!(a && a.matches && a.matches("textarea.obs, input.owner, input#q"))){ GH.renderPending=false; renderAll(true); } }, 80); });
+function ghSchedule(ms){ if(!ghOn()) return; GH.dirty = true; clearTimeout(GH.t); GH.t = setTimeout(ghPush, ms==null?1500:ms); renderSaveState(); }
+async function ghPull(manual){
+  if(!ghOn() || GH.busy) return;
+  try{
+    const res = await ghRead(!manual);
+    GH.err = ""; GH.last = new Date();
+    if(res.missing){ GH.sha = null; GH.etag = null; if(Object.keys(ST.items).length) ghSchedule(300); }  // ninguém gravou ainda: a primeira gravação cria
+    else if(!res.same) applyRemote(res.data, false);
+  }catch(e){ GH.err = e.message; }
+  renderSaveState();
+}
+async function ghPush(){
+  if(!ghOn()) return;
+  if(GH.busy){ clearTimeout(GH.t); GH.t = setTimeout(ghPush, 800); return; }
+  GH.busy = true; renderSaveState();
+  try{
+    let ok = false;
+    for(let i=0; i<6 && !ok; i++){
+      const res = await ghRead(false);
+      if(res.missing) await ghEnsureBranch(); else applyRemote(res.data, true);
+      ST.updated = new Date().toISOString();
+      const who = SETTINGS.name || GH.login || "relatório";
+      const body = {message:`status ${ACCT_IDS.join(",")}: ${GH.pend||1} ${(GH.pend||1)>1?"alterações":"alteração"} (${who})`,
+        content: b64e(JSON.stringify(Object.assign({accounts:ACCT_IDS}, ST), null, 1)), branch: GHC.branch};
+      if(!res.missing) body.sha = res.sha;
+      const r = await ghApi("PUT", fileP(), body);
+      if(r.ok){ const j = await r.json(); GH.sha = j.content && j.content.sha; GH.etag = null; ok = true; break; }
+      if(r.status===409 || r.status===422){ await sleep(250 + Math.random()*900); continue; }  // outra pessoa gravou no meio
+      throw await ghErr(r);
+    }
+    if(!ok) throw new Error("muitas gravações ao mesmo tempo; tente de novo");
+    GH.dirty = false; GH.pend = 0; GH.err = ""; GH.last = new Date(); lsSet(REPORT_KEY, ST);
+  }catch(e){ GH.err = e.message; }
+  GH.busy = false; renderSaveState();
+}
+async function ghStart(manual){
+  if(!GHC.repo){ if(manual) toast("Informe o repositório"); renderSaveState(); return; }
+  if(!ghToken()){ if(manual) toast("Informe seu token"); renderSaveState(); return; }
+  GH.blocked = false; GH.err = ""; GH.busy = true; renderSaveState();
+  try{
+    const r = await ghApi("GET", repoP()); if(!r.ok) throw await ghErr(r);
+    const repo = await r.json();
+    if(!repo.private){ GH.blocked = true; throw new Error("o repositório é público. O status traz recurso e problema de cada achado, então só é gravado em repositório privado ou interno."); }
+    GH.checked = true;
+    if(!SETTINGS.name){ const u = await ghApi("GET", "/user"); if(u.ok){ GH.login = (await u.json()).login || ""; if(GH.login){ SETTINGS.name = GH.login; storeSettings(); } } }
+  }catch(e){ GH.err = e.message; GH.busy = false; renderSaveState(); if(manual) toast("GitHub: " + e.message); return; }
+  GH.busy = false; await ghPull(true);
+  if(manual && !GH.err) toast("Conectado ao GitHub: " + GHC.repo);
+}
+function ghRenderState(b){
+  const hm = d => d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const where = `${GHC.repo} · branch ${GHC.branch} · ${GHC.path}`;
+  let cls = "save", txt, tip = where, info;
+  if(GH.blocked){ cls += " warn"; txt = "GitHub bloqueado"; info = "Não grava: " + GH.err; }
+  else if(!ghToken()){ cls += " warn"; txt = "Conectar ao GitHub"; tip = "O status da equipe fica em " + where + ". Informe seu token para ver e gravar."; info = "Falta o seu token."; }
+  else if(GH.err){ cls += " warn"; txt = GH.dirty ? "Não sincronizado" : "GitHub: falha"; info = "Falha: " + GH.err; }
+  else if(GH.busy || GH.dirty){ txt = "Sincronizando…"; info = "Gravando no GitHub…"; }
+  else if(GH.last){ cls += " ok"; txt = "Sincronizado " + hm(GH.last); info = `Sincronizado às ${hm(GH.last)} com ${where}. Atualiza sozinho a cada minuto.`; }
+  else { txt = "Conectando…"; info = "Conectando…"; }
+  b.className = cls; b.textContent = txt; b.title = tip;
+  const o = $("#gStatus"); if(o){ o.textContent = info; o.className = "small" + (GH.err ? " warn-t" : " muted"); }
+}
+setInterval(()=>{ if(ghOn() && document.visibilityState==="visible" && !GH.dirty) ghPull(false); }, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && ghOn()) ghPull(false); });
+window.addEventListener("beforeunload", e=>{ if(ghOn() && (GH.dirty || GH.busy)){ e.preventDefault(); e.returnValue = ""; } });
+if(GHC.repo && ghToken()) ghStart(false);
+function download(name, text, type){ const a=el("a",{href:URL.createObjectURL(new Blob([text],{type})),download:name}); document.body.appendChild(a); a.click(); a.remove(); }
+function saveHtmlWithProgress(){
+  const html = htmlWithProgress(); FS.dirty=false; renderSaveState();
+  const name = decodeURIComponent((location.pathname.split("/").pop()||"").replace(/\.html?$/i,"")) || "relatorio-seguranca-aws";
+  download(name+".html", html, "text/html;charset=utf-8"); toast("HTML com progresso baixado");
+}
+
+/* =====================================================================
+   3. AJUDA CONTEXTUAL
+   ===================================================================== */
+const HELP = {
+ "header":["Cabeçalho","<p>Conta, regiões, data e versão do relatório. Os números mostram críticas, altas e médias em aberto; clique em um deles para ver a lista.</p><p>A barra é o progresso ponderado pela criticidade. Em <b>Progresso</b> você salva, exporta ou sincroniza as marcações.</p>"],
+ "acompanhamento":["Acompanhamento","<p>Achados em aberto por status (Aberto, Em andamento, Parado) e por responsável. Clique numa barra para ver a lista.</p><p>Status disponíveis: <b>Aberto</b>, <b>Em andamento</b>, <b>Parado</b>, <b>Resolvido</b>, <b>Cancelado</b>, <b>Falso positivo</b> e <b>Risco aceito</b>. Os quatro últimos encerram o item e o levam para a aba Encerrados.</p><p>Na próxima varredura, um item Resolvido que ainda aparece volta a Aberto. Falso positivo, Cancelado e Risco aceito não voltam.</p>"],
+ "evolucao":["Evolução por varredura","<p>Cada coluna é uma varredura. A parte colorida é o que continua em aberto, por criticidade. O contorno verde tracejado é o que ainda foi detectado mas está marcado como resolvido, normalmente exceções aceitas.</p><p>O relatório de cada conta é um arquivo só. A cada nova varredura ele é atualizado: herda as marcações, compara com a varredura anterior e acrescenta uma coluna aqui.</p>"],
+ "historico":["Histórico de ações","<p>Tudo o que aconteceu com os itens, do mais recente ao mais antigo: marcado como resolvido, reaberto, nota, exceção aceita e o que a varredura fez sozinha (confirmou uma correção, reabriu um item que continua lá ou registrou um achado que sumiu).</p>"],
+ "persona":["Ver como","<p>Reorganiza a Visão geral para quem está lendo. <b>Execução</b> mostra o que corrigir e onde. <b>Gestão</b> mostra risco, progresso e resumo. <b>Auditoria</b> mostra frameworks, fontes e cobertura. A escolha fica salva neste navegador.</p>"],
+ "tab-overview":["Visão geral","<p>Os números contam só itens em aberto. Quando um item ganha um status de encerramento (Resolvido, Cancelado, Falso positivo ou Risco aceito), ele sai das contas e vai para a aba Encerrados.</p>"],
+ "insights":["Em destaque","<p>Três frases calculadas a partir dos dados: onde o risco se concentra, quanto está exposto sem WAF e quanto já foi resolvido.</p>"],
+ "kpis":["Contadores","<p>Itens em aberto por criticidade. A barra verde mostra a parte já resolvida.</p><p>Prazos sugeridos: crítica em 24 horas, alta em 7 dias, média em 30 dias, baixa e informativa em 90 dias.</p>"],
+ "donut-sev":["Em aberto por criticidade","<p>Distribuição dos achados em aberto. Clique numa fatia para filtrar.</p>"],
+ "gauge-prog":["Progresso de correção","<p>Percentual resolvido com peso por criticidade: crítica vale 10, alta 5, média 2, baixa 1. Resolver uma crítica move o ponteiro mais do que resolver dez baixas. Abaixo aparece a contagem simples.</p>"],
+ "prioridades":["Próximas ações","<p>Os cinco itens em aberto que devem ser corrigidos primeiro. A ordem vem da prioridade dada na análise (etapa 3) e, sem ela, da criticidade.</p><p>Marque a caixa quando terminar. <b>Copiar para ticket</b> copia serviço, recurso, problema, correção e ID para colar no Jira ou no GitHub.</p>"],
+ "resumo":["Resumo executivo","<p>Texto para gestão escrito na etapa 3, em <code>ai/executive_summary.md</code>: situação, principais riscos e o plano de 24 horas, 7, 30 e 90 dias.</p>"],
+ "por-servico":["Por serviço","<p>Achados em aberto por serviço AWS, divididos por criticidade. Clique numa barra para filtrar.</p>"],
+ "por-categoria":["Por categoria","<p>Tipo de risco: exposição pública, identidade, criptografia, versões, CVEs, recursos ociosos, disponibilidade, logs, detecção e configuração.</p>"],
+ "por-fonte":["Por fonte","<p>Quem encontrou o problema: as regras da skill, uma ferramenta da AWS (Security Hub, GuardDuty, Config, Inspector, Access Analyzer, Trusted Advisor, Health, Well-Architected Tool) ou a análise da etapa 3.</p>"],
+ "heatmap":["Categoria por região","<p>Linhas são categorias de risco e colunas são regiões. Célula mais escura tem mais achados em aberto. Clique numa célula para filtrar.</p>"],
+ "pilares":["Pilares Well-Architected","<p>Achados agrupados pelo pilar do AWS Well-Architected: segurança, confiabilidade e custo.</p>"],
+ "cov-rings":["Cobertura das ferramentas","<p>Percentual de regiões em que cada ferramenta da AWS está ligada. GuardDuty, Security Hub, Config e Access Analyzer deveriam estar em 100%, inclusive em regiões sem uso.</p>"],
+ "lacunas":["Lacunas de cobertura","<p>O que a auditoria não conseguiu ler: ferramentas desligadas, Trusted Advisor ou Health indisponíveis e permissões negadas. Cada lacuna pode esconder um problema.</p>"],
+ "tab-findings":["Achados","<p>A primeira coluna é o status de cada item, com o responsável embaixo. Em andamento e Parado continuam na lista; Resolvido, Cancelado, Falso positivo e Risco aceito saem e aparecem em Encerrados. Para ver todos, use o filtro Status. Ao abrir uma linha você muda status, responsável e observação, e vê o histórico.</p>"],
+ "filtros":["Filtros e exportação","<p>A busca procura em recurso, problema, correção, ARN, CVE e ID. Shift com clique num chip de criticidade deixa só aquele. CSV e JSON exportam apenas o que está filtrado.</p>"],
+ "duplicados":["Duplicados","<p>Quando uma ferramenta da AWS aponta o mesmo problema que uma regra da skill no mesmo recurso, o achado da ferramenta fica oculto.</p>"],
+ "gateway":["Endpoints do gateway","<p>Para cada rota: tipo de autorização, se o header Authorization é exigido e validado, tipo de integração e timeout.</p><p>Integrações aprovadas: VPC Link, Lambda ou Mock. As demais aparecem como risco. Timeout abaixo de 29 segundos é destacado.</p>"],
+ "fw-overview":["Frameworks","<p>Cada achado indica os controles que afeta em cinco referências.</p><ul><li><b>Zero Trust</b>: pilar do modelo de maturidade da CISA (identidade, dispositivos, redes, aplicações, dados, visibilidade, governança).</li><li><b>Defesa em profundidade e hardening</b>: a camada atingida, ou Hardening quando é ajuste de configuração.</li><li><b>NIST CSF 2.0</b>: subcategoria. A função Govern depende de processo e fica de fora.</li><li><b>ISO/IEC 27001:2022</b>: controle do Anexo A.</li><li><b>OWASP Top 10:2025</b>: só para achados de aplicação, API e borda.</li></ul><p>Um achado pode contar em vários frameworks. Isto é evidência técnica, não parecer de conformidade.</p>"],
+ "fw-controles":["Controles mais afetados","<p>Os dez controles com mais achados em aberto, com peso maior para críticas e altas. Clique para ver os achados do controle.</p>"],
+ "fw-filtro":["Filtro por framework","<p>Escolha um framework e, se quiser, um controle. O número ao lado de cada controle é a quantidade de achados. Serve para separar evidências de uma auditoria ISO 27001 ou NIST.</p>"],
+ "agrupados":["Caminhos agrupados","<p>Quando a mesma regra aparece em muitos recursos (por exemplo, a mesma escalada de privilégio em 200 roles), a página mostra um card só, com a análise do caso mais grave e a lista de todos os casos.</p><p>O status do card vale para o grupo. Para tratar um caso específico, abra o achado dele.</p>"],
+ "grupos":["Grupos","<p><b>Correlação</b> junta achados numa cadeia de ataque. <b>Red Team</b> lista técnicas do MITRE ATT&amp;CK possíveis hoje na conta. <b>Blue Team</b> diz se cada técnica seria detectada e como conter e recuperar.</p><p>Cada item Red tem um Blue correspondente. Toque em <b>Detectável</b> para ir de um ao outro.</p>"],
+ "grp-correlation":["Correlação","<p>Achados isolados encadeados na ordem que um atacante seguiria, por exemplo porta aberta, IMDSv1 e role com permissão ampla. <b>Regra interna</b> é um padrão automático; <b>Análise IA</b> vem da etapa 3.</p>"],
+ "grp-red":["Red Team","<p>A conta vista pelo atacante. Cada item mostra a técnica do MITRE ATT&amp;CK, a tática, os passos, o que corrigir e como validar numa janela autorizada.</p><p>A skill não executa ataques.</p>"],
+ "grp-blue":["Blue Team","<p>A conta vista pelo defensor. Para cada técnica Red: quais controles alertariam (GuardDuty, CloudTrail com alarme, Config, Access Analyzer), se estão ligados nas regiões envolvidas, a lacuna, como conter e como recuperar.</p><p><b>Alerta ativo</b> é um achado que o GuardDuty já disparou. Trate como incidente.</p>"],
+ "detectavel":["Detectável","<p><b>Sim</b>: os controles que alertariam estão ligados em todas as regiões envolvidas. <b>Parcial</b>: só em parte delas, ou o evento é registrado sem alarme. <b>Não</b>: nada alertaria hoje.</p>"],
+ "validar":["Como validar","<p>Testes para confirmar o risco ou a detecção. Rode só em janela autorizada, numa conta de teste ou com aprovação formal. As ferramentas citadas são o IAM Policy Simulator, o Stratus Red Team e os sample findings do GuardDuty.</p>"],
+ "tab-paths":["Caminhos de ataque","<p>Três grupos: Correlação, Red Team e Blue Team. Cada grupo tem sua ajuda (?).</p><p>Os cards de Correlação e Red trazem o diagrama, como o caminho foi identificado, os passos, os componentes a corrigir e onde quebrar a cadeia.</p>"],
+ "fluxos":["Fluxos","<p>Cada linha é um caminho, da origem (internet, GitHub ou conta externa) até onde ele termina: domínio, porta de entrada, computação e dados. Linhas com a mesma porta de entrada ficam juntas. A ordem vai do caminho mais grave para o menos grave.</p><p>Security group, role e certificado aparecem como etiquetas dentro da caixa do recurso; a etiqueta fica vermelha quando tem achado crítico ou alto. Toque numa caixa para ver os achados dela.</p>"],
+ "tab-graph":["Correlações","<p><b>Fluxos</b> mostra uma linha por caminho e é o modo mais legível em contas grandes. <b>Mapa completo</b> mostra tudo num desenho só.</p><p>Camadas de cima para baixo: origem (internet, GitHub, contas externas), DNS, borda, computação, dados e suporte (security groups, roles, certificados).</p><p>Arraste para mover, use + e − para zoom e toque num nó para ver achados e conexões.</p>"],
+ "tab-exposure":["Superfície exposta","<p>Estar nesta lista não é erro: um load balancer público é normal. O que importa são as proteções. Veja Apontamento, Motivo e Correção.</p>"],
+ "x-apontamento":["Apontamento","<p>Estado das proteções do item: WAF, autenticação, TLS, custom domain, portas e criptografia.</p>"],
+ "x-motivo":["Motivo","<p>A configuração que torna o item alcançável pela internet, como IP público, load balancer internet-facing, endpoint execute-api ligado, PubliclyAccessible ou Principal \"*\".</p>"],
+ "x-gaps":["Proteções ausentes","<p>Entre os itens expostos em aberto, quantos estão sem cada proteção.</p>"],
+ "tab-versions":["Versões e CVEs","<p>Versão em uso, versão mais recente, situação e fim de suporte. A coluna CVEs é preenchida na etapa 3.</p>"],
+ "tab-coverage":["Inventário e cobertura","<p>Ferramentas ligadas por região, permissões negadas, serviços sem regra própria e contagem de recursos.</p>"],
+ "tab-done":["Encerrados","<p>Itens com status Resolvido, Cancelado, Falso positivo ou Risco aceito, com responsável, observação, data e autor. Para reabrir, mude o status.</p><p>Os corrigidos que a varredura não encontra mais também aparecem aqui, como \"corrigido (varredura)\".</p>"],
+ "persistencia":["Onde o progresso fica salvo","<ul><li><b>No próprio arquivo</b>: botão Salvar no arquivo, no Chrome ou no Edge do computador. Você escolhe este HTML uma vez e cada marcação é gravada nele. Ao reabrir, o navegador pode pedir para liberar de novo.</li><li><b>Navegador</b>: automático, só neste computador.</li><li><b>Baixar HTML com progresso</b>: cópia desta página com as marcações dentro. Publique no GitHub Pages ou no S3, ou envie por e-mail.</li><li><b>audit-status.json</b>: se estiver na mesma pasta da página publicada, ela lê sozinha. Também leva o progresso ao próximo relatório (<code>build_report.py --status</code>).</li><li><b>GitHub (equipe)</b>: grava o status de todos num JSON do repositório e mostra o que os colegas mudaram. Com ele ligado, o botão do cabeçalho mostra a sincronização.</li></ul><p>Em conflito, vale a marcação mais recente de cada item.</p>"],
+ "github":["Equipe no GitHub","<p>O status de todos fica num arquivo JSON do repositório: por padrão <code>status/&lt;conta&gt;.json</code>, numa branch só para isso, <code>audit-status</code>. A página publicada não muda; muda só esse arquivo.</p><p>Cada alteração vira um commit feito com o seu token. Quem está com o relatório aberto vê a mudança em até 1 minuto, ou na hora ao voltar para a aba.</p><p>Na primeira gravação a branch e o arquivo são criados. Se duas pessoas gravam juntas, a página junta as mudanças item por item. No mesmo item vale a mais recente, e as duas ficam no histórico.</p><p>Use um token fine-grained só deste repositório, com Contents de leitura e escrita. Ele fica apenas neste navegador e não vai para o HTML baixado. O status só é gravado em repositório privado ou interno.</p>"],
+ "cov-matrix":["Ferramentas por região","<p>Verde: ligada. Vermelho: desligada. Cinza: não coletado.</p>"],
+ "cov-denied":["Acesso negado","<p>Chamadas que a role de auditoria não conseguiu fazer. Esses dados ficaram de fora. Ajuste a role conforme references/permissions.md.</p>"],
+ "cov-uncovered":["Serviços sem regra própria","<p>Serviços presentes na conta sem verificação dedicada na skill. A etapa 3 deve olhar cada um.</p>"],
+};
+const pop=$("#helpPop");
+function openHelp(btn){ const h=HELP[btn.dataset.help]; if(!h) return; pop.querySelector("h4").textContent=h[0]; pop.querySelector(".body").innerHTML=h[1]; pop.classList.add("on");
+  const r=btn.getBoundingClientRect(), w=Math.min(390,innerWidth-20); pop.style.left=Math.max(10,Math.min(r.left,innerWidth-w-10))+"px"; const top=r.bottom+8; pop.style.top=(top+pop.offsetHeight>innerHeight?Math.max(10,r.top-pop.offsetHeight-8):top)+"px"; }
+document.addEventListener("click", e=>{ const b=e.target.closest(".help"); if(b){ e.preventDefault(); e.stopPropagation(); openHelp(b); return; } if(!e.target.closest("#helpPop")) pop.classList.remove("on"); }, true);
+pop.querySelector(".x").onclick=()=>pop.classList.remove("on");
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") pop.classList.remove("on"); });
+
+/* =====================================================================
+   4. BIBLIOTECA DE GRAFICOS (SVG puro, sem dependencias)
+   ===================================================================== */
+const tip=$("#tip");
+document.addEventListener("mousemove", e=>{ const t=e.target.closest("[data-tip]"); if(!t){ tip.style.display="none"; return; } tip.innerHTML=t.getAttribute("data-tip"); tip.style.display="block";
+  const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8), y=Math.min(e.clientY+14, innerHeight-tip.offsetHeight-8); tip.style.left=x+"px"; tip.style.top=y+"px"; });
+function donut(target, segs, center, sub, onClick){
+  const tot=segs.reduce((a,s)=>a+s.value,0), R=62, r=42, C=2*Math.PI; let a0=-Math.PI/2; let paths="";
+  const surf=css("--panel");
+  if(!tot){ paths=`<circle cx="80" cy="80" r="${(R+r)/2}" fill="none" stroke="${css("--panel2")}" stroke-width="${R-r}"/>`; }
+  segs.forEach((s,i)=>{ if(!s.value) return; const a1=a0+C*s.value/tot - (segs.filter(x=>x.value).length>1?0.02:0);
+    const large=(a1-a0)>Math.PI?1:0, p=(ang,rad)=>[80+rad*Math.cos(ang),80+rad*Math.sin(ang)];
+    const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r);
+    const d = (s.value===tot) ? `M80 ${80-R}A${R} ${R} 0 1 1 79.99 ${80-R}L79.99 ${80-r}A${r} ${r} 0 1 0 80 ${80-r}Z` : `M${x0} ${y0}A${R} ${R} 0 ${large} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${large} 0 ${x3} ${y3}Z`;
+    paths+=`<path d="${d}" fill="${s.color}" stroke="${surf}" stroke-width="1.5" data-i="${i}" data-tip="<b>${esc(s.label)}</b>: ${fmt(s.value)} (${pct(s.value,tot)}%)" style="cursor:${onClick?"pointer":"default"}"/>`;
+    a0=a1+(segs.filter(x=>x.value).length>1?0.02:0); });
+  const box=typeof target==="string"?$(target):target;
+  box.innerHTML=`<div class="dwrap"><svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="${esc(center)} ${esc(sub)}">${paths}<text x="80" y="78" text-anchor="middle" font-size="24" font-weight="750" fill="${css("--text")}">${esc(center)}</text><text x="80" y="97" text-anchor="middle" font-size="10.5" fill="${css("--muted")}">${esc(sub)}</text></svg>
+   <div class="legend">${segs.map((s,i)=>`<div class="it" data-i="${i}" ${onClick?'style="cursor:pointer"':""}><span class="sw" style="background:${s.color}"></span>${esc(s.label)}<span class="v">${fmt(s.value)}</span></div>`).join("")}</div></div>`;
+  if(onClick) box.querySelectorAll("[data-i]").forEach(n=>n.onclick=()=>onClick(segs[+n.dataset.i]));
+}
+function gauge(target, value, label, sub){
+  const v=Math.max(0,Math.min(100,value)), R=70, cx=90, cy=86, a=Math.PI*(1-v/100), x=cx+R*Math.cos(a), y=cy-R*Math.sin(a);
+  const col = v>=80?css("--ok"):v>=40?css("--med"):css("--crit");
+  (typeof target==="string"?$(target):target).innerHTML=`<svg viewBox="0 0 180 110" width="100%" style="max-width:260px;display:block;margin:0 auto" role="img" aria-label="${esc(label)} ${v}%">
+   <path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="${css("--panel2")}" stroke-width="16" stroke-linecap="round"/>
+   ${v>0?`<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${x} ${y}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="butt"/>`:""}
+   <text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="28" font-weight="750" fill="${css("--text")}">${v}%</text>
+   <text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="10.5" fill="${css("--muted")}">${esc(label)}</text></svg>${sub?`<div class="small muted" style="text-align:center;margin-top:4px">${sub}</div>`:""}`;
+}
+function ring(v, size, col, track){ const R=size/2-4, C=2*Math.PI*R; return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="${track||"rgba(255,255,255,.2)"}" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`; }
+function stackBars(target, rows, onClick){
+  const max=Math.max(1,...rows.map(r=>r.total)); const box=typeof target==="string"?$(target):target; box.innerHTML="";
+  if(!rows.length){ box.innerHTML=`<div class="muted small">Sem dados.</div>`; return; }
+  rows.forEach(r=>{ const d=el("div",{class:"row",title:r.label}); d.appendChild(el("div",{class:"lbl"},esc(r.label)));
+    const tr=el("div",{class:"track"}); (r.parts||[]).forEach(p=>{ if(p.v) tr.appendChild(el("div",{class:"seg "+(p.cls||""),style:`width:${(p.v/max*100).toFixed(2)}%;${p.color?"background:"+p.color:""}`,"data-tip":`<b>${esc(r.label)}</b><br>${esc(p.name||"")}: ${fmt(p.v)}`})); });
+    d.appendChild(tr); d.appendChild(el("div",{class:"num"},fmt(r.total))); if(onClick) d.onclick=()=>onClick(r); box.appendChild(d); });
+}
+function sevRows(items, keyFn, limit){
+  const m=new Map(); items.forEach(f=>{ const k=keyFn(f)||"—"; if(!m.has(k)) m.set(k,{label:k,total:0,c:{}}); const o=m.get(k); o.c[f.severity]=(o.c[f.severity]||0)+1; o.total++; });
+  return [...m.values()].sort((a,b)=>b.total-a.total).slice(0,limit).map(o=>({label:o.label,total:o.total,parts:SEV.map(s=>({v:o.c[s]||0,cls:"c-"+s,name:SEV_PT[s]}))}));
+}
+function heatmap(target, rowsL, colsL, val, onClick){
+  const max=Math.max(1,...rowsL.flatMap(r=>colsL.map(c=>val(r,c))));
+  const lo=css("--seq1"), hi=css("--seq5");
+  const mix=(t)=>{ const h=x=>parseInt(x,16); const a=lo.replace("#",""), b=hi.replace("#",""); const c=[0,2,4].map(i=>Math.round(h(a.substr(i,2))*(1-t)+h(b.substr(i,2))*t)); return `rgb(${c.join(",")})`; };
+  let html=`<div class="heat" style="grid-template-columns:minmax(120px,170px) repeat(${colsL.length},minmax(52px,1fr))"><div></div>${colsL.map(c=>`<div class="h" title="${esc(c)}" style="text-align:center">${esc(c)}</div>`).join("")}`;
+  rowsL.forEach(r=>{ html+=`<div class="h" title="${esc(r)}">${esc(r)}</div>`; colsL.forEach(c=>{ const v=val(r,c), t=v/max; html+=`<div class="c" data-r="${esc(r)}" data-c="${esc(c)}" style="background:${v?mix(0.15+0.85*t):css("--panel2")};color:${t>0.55?"#fff":css("--text")}" data-tip="<b>${esc(r)}</b> · ${esc(c)}: ${fmt(v)}">${v||""}</div>`; }); });
+  const box=typeof target==="string"?$(target):target; box.innerHTML=html+"</div>";
+  if(onClick) box.querySelectorAll(".c").forEach(n=>n.onclick=()=>onClick(n.dataset.r,n.dataset.c));
+}
+function colBars(target, pts, color){ // serie temporal simples (barras verticais)
+  const box=typeof target==="string"?$(target):target; if(!pts.length){ box.innerHTML=`<div class="muted small">Nenhum item resolvido ainda.</div>`; return; }
+  const W=320,H=140,pad=22,max=Math.max(1,...pts.map(p=>p.v)),bw=Math.max(6,Math.min(26,(W-pad*2)/pts.length-4));
+  let bars=pts.map((p,i)=>{ const x=pad+i*((W-pad*2)/pts.length)+2, h=(H-pad*2)*p.v/max; return `<rect x="${x}" y="${H-pad-h}" width="${bw}" height="${h}" rx="3" fill="${color}" data-tip="<b>${esc(p.l)}</b>: ${p.v}"/>`; }).join("");
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="${css("--line")}"/>${bars}<text x="${pad}" y="${H-6}" font-size="10" fill="${css("--muted")}">${esc(pts[0].l)}</text><text x="${W-pad}" y="${H-6}" font-size="10" text-anchor="end" fill="${css("--muted")}">${esc(pts[pts.length-1].l)}</text></svg>`;
+}
+const ICON={alert:'<path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',flame:'<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/>',layers:'<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V10a4 4 0 0 1 4-4h6M18 8v6a4 4 0 0 1-4 4H8"/>',graph:'<circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 11l10-5M7 13l10 5"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',box:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+const icon=(k,col)=>`<svg class="i" viewBox="0 0 24 24" style="${col?"color:"+col:""}">${ICON[k]||ICON.grid}</svg>`;
+
+/* =====================================================================
+   5. CABECALHO E ABAS
+   ===================================================================== */
+const TABS=[["overview","Visão geral","grid"],["findings","Achados","list"],["paths","Caminhos de ataque","route"],["graph","Correlações","graph"],["exposure","Superfície exposta","globe"],["versions","Versões e CVEs","layers"],["coverage","Inventário e cobertura","db"],["done","Encerrados","check"]];
+$("#tabs").innerHTML=TABS.map(([k,t,i],n)=>`<button data-tab="${k}" class="${n?"":"active"}">${t} <span class="count" id="cnt-${k}"></span></button>`).join("");
+let graphDrawn=false;
+function showTab(name){ document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name)); document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+name)); window.scrollTo(0,0); if(name==="graph") (GMODE==="map"?drawGraph(true):renderFlows()); }
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+try{ const t=localStorage.getItem("audit-theme"); if(t) document.documentElement.dataset.theme=t; else if(matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark"; }catch(e){}
+$("#themeBtn").onclick=()=>{ const d=document.documentElement; d.dataset.theme=d.dataset.theme==="dark"?"light":"dark"; try{localStorage.setItem("audit-theme",d.dataset.theme)}catch(e){} renderAll(true); };
+$("#printBtn").onclick=()=>window.print();
+const regionsAll=[...new Set((DATA.runs||[]).flatMap(r=>(r.coverage||{}).regions||[]))];
+$("#hchips").innerHTML=[...accounts.map(a=>`<span>${esc(a)}</span>`), `<span>${regionsAll.length} regiões</span>`, `<span>varredura de ${esc(DATA.scan_date||DATA.generated||"")}</span>`, `<span>skill v${esc(DATA.tool_version||"")}</span>`].join("");
+function renderHeader(){
+  const open=openFindings(); const c={}; open.forEach(f=>c[f.severity]=(c[f.severity]||0)+1);
+  const prog=progressWeighted();
+  const nToday=Object.values(ST.items||{}).filter(v=>v.done&&!v.auto&&v.by!=="varredura"&&new Date(v.at||0).toDateString()===new Date().toDateString()).length;
+  const plural=(n,s1)=>n===1?s1:s1+"s";
+  $("#hstats").innerHTML=`<div class="hcounts">${["CRITICAL","HIGH","MEDIUM"].map(s=>`<button class="hc" data-sev="${s}" data-tip="Ver ${plural(2,SEV_PT[s].toLowerCase())} em aberto"><i style="background:${SEVC(s)}"></i> <b>${c[s]||0}</b> ${plural(c[s]||0,SEV_PT[s].toLowerCase())}</button>`).join("")}</div>
+    <div class="hprog" data-tip="Progresso ponderado: crítica vale 10, alta 5, média 2, baixa 1"><div class="hpl"><b>${prog.w}%</b> resolvido${nToday?` · ${nToday} hoje`:""}</div><div class="hbar"><i style="width:${prog.w}%"></i></div></div>`;
+  document.querySelectorAll(".hc").forEach(p=>p.onclick=()=>{ clearFilters(false); st.sev=new Set([p.dataset.sev]); syncChips(); renderFindings(); showTab("findings"); });
+  const nc=c.CRITICAL||0; if(window._lastCrit>0&&nc===0) toast("Nenhuma crítica em aberto."); window._lastCrit=nc;
+}
+
+// v5: evolução entre varreduras (DATA.history é mantido pelo build_report.py a cada geração)
+function renderEvolution(){
+  const H=DATA.history||[], S=DATA.scan_summary||{};
+  $("#scanCmp").innerHTML=DATA.previous_scan?`Varredura de ${esc(DATA.scan_date)} comparada com a de ${esc(DATA.previous_scan)}: <b>${S.new||0}</b> novos, <b>${S.gone||0}</b> corrigidos (não aparecem mais), <b>${S.confirmed||0}</b> marcados e confirmados, <b>${S.reopened||0}</b> marcados mas ainda detectados.`
+    :`Primeira varredura deste relatório (${esc(DATA.scan_date||"")}). Nas próximas, o arquivo é atualizado e a comparação aparece aqui.`;
+  const W=900,Hh=150,pl=34,pr=10,pt=10,pb=26, max=Math.max(1,...H.map(h=>h.found||h.total_open||0));
+  const n=H.length, slot=(W-pl-pr)/Math.max(n,1), bw=Math.min(54,slot*0.5);
+  let g=`<line x1="${pl}" y1="${Hh-pb}" x2="${W-pr}" y2="${Hh-pb}" stroke="${css("--line2")}"/>`;
+  [0,0.5,1].forEach(t=>{ const y=Hh-pb-(Hh-pt-pb)*t; g+=`<text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="${css("--muted")}">${Math.round(max*t)}</text>`; if(t) g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="${css("--line")}"/>`; });
+  H.forEach((h,i)=>{ const x=pl+slot*i+(slot-bw)/2; let y=Hh-pb;
+    SEV.forEach(s=>{ const v=(h.open||{})[s]||0; if(!v) return; const hh=(Hh-pt-pb)*v/max; y-=hh; g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(hh-1,0.5)}" fill="${SEVC(s)}" data-tip="<b>${esc(h.date)}</b><br>${SEV_PT[s]}: ${v} em aberto"/>`; });
+    const res=(h.found||0)-(h.total_open||0); if(res>0){ const hh=(Hh-pt-pb)*res/max; g+=`<rect x="${x}" y="${y-hh}" width="${bw}" height="${hh}" fill="none" stroke="${css("--ok")}" stroke-dasharray="3 2" data-tip="<b>${esc(h.date)}</b><br>${res} detectados e marcados como resolvidos"/>`; }
+    g+=`<text x="${x+bw/2}" y="${Hh-8}" font-size="10.5" text-anchor="middle" fill="${css("--muted")}">${esc(h.date.slice(0,5))}</text>`; });
+  $("#scanEvo").innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Achados em aberto por varredura">${g}</svg><div class="hlegend">${SEV.map(s=>`<span><i style="background:${SEVC(s)}"></i>${SEV_PT[s]}</span>`).join("")}<span><i style="background:none;border:1px dashed ${css("--ok")}"></i>Marcado como resolvido</span></div>`;
+}
+
+// v5: perfis de leitura da Visão geral (Design Centrado no Usuário)
+const PERSONA={all:"Todos os blocos.",exec:"Para quem corrige: o que fazer agora e onde.",gest:"Para quem acompanha: risco, progresso e resumo.",aud:"Para auditoria: frameworks, fontes e cobertura."};
+let persona="all"; try{ persona=localStorage.getItem("audit-persona")||"all"; }catch(e){}
+function applyPersona(){
+  document.querySelectorAll("#persona button").forEach(b=>b.classList.toggle("on",b.dataset.p===persona));
+  $("#personaHint").textContent=PERSONA[persona]||"";
+  document.querySelectorAll("#tab-overview [data-v]").forEach(n=>n.hidden=persona!=="all"&&!n.dataset.v.split(" ").includes(persona));
+  document.querySelectorAll("#tab-overview .grid.auto").forEach(g=>g.hidden=![...g.children].some(c=>!c.hidden));
+}
+document.querySelectorAll("#persona button").forEach(b=>b.onclick=()=>{ persona=b.dataset.p; try{localStorage.setItem("audit-persona",persona)}catch(e){} applyPersona(); });
+
+/* =====================================================================
+   6. ESTADO / FILTROS DE ACHADOS
+   ===================================================================== */
+const st={q:"",sev:new Set(SEV),account:"",service:"",category:"",source:"",region:"",fw:"",ctrl:"",status:"",owner:"",dup:false,done:false,extra:false,sort:{k:"severity",asc:true},page:0,psize:50,open:new Set()};
+const fKey=f=>"f:"+f.id;
+const unique=()=>F.filter(f=>!f.duplicate_of);
+const openFindings=()=>unique().filter(f=>!isDone(fKey(f)));
+// v5: achados que já não aparecem na varredura (corrigidos) continuam contando como resolvidos
+const curIds=new Set(F.map(f=>"f:"+f.id));
+const goneDone=()=>Object.entries(ST.items).filter(([k,v])=>k.startsWith("f:")&&v.done&&!curIds.has(k)).map(([k,v])=>v);
+function progressWeighted(){ const all=unique(), gone=goneDone(); let tw=0,dw=0,dn=0; all.forEach(f=>{ const w=SEV_W[f.severity]||0; tw+=w; if(isDone(fKey(f))){dw+=w;dn++;} }); gone.forEach(v=>{ const w=SEV_W[v.sev]||0; tw+=w; dw+=w; dn++; }); return {w:tw?Math.round(dw*100/tw):0, n:dn, total:all.length+gone.length}; }
+function fillSelect(id,label,values,key){ const s=$(id); s.innerHTML=`<option value="">${label}: todos</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(""); s.onchange=()=>{st[key]=s.value;st.page=0;renderFindings();}; }
+const uniq=fn=>[...new Set(F.map(fn).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+fillSelect("#fAccount","Conta",uniq(acctLabel),"account"); fillSelect("#fService","Serviço",uniq(f=>f.service),"service"); fillSelect("#fCategory","Categoria",uniq(f=>f.category),"category"); fillSelect("#fSource","Fonte",uniq(f=>f.source),"source"); fillSelect("#fRegion","Região",uniq(f=>f.region),"region");
+// v4: frameworks (Zero Trust, defesa em profundidade, NIST CSF 2.0, ISO 27001, OWASP)
+const FW={ZT:{l:"Zero Trust",s:"ZT",c:"--s1"},DEP:{l:"Defesa em profundidade e hardening",s:"DeP",c:"--s3"},NIST:{l:"NIST CSF 2.0",s:"NIST",c:"--s7"},ISO:{l:"ISO/IEC 27001:2022",s:"ISO",c:"--s4"},OWASP:{l:"OWASP Top 10:2025",s:"OWASP",c:"--s5"}};
+const FW_ORDER=Object.keys(FW);
+const fwsOf=f=>f.frameworks||[];
+function fwChips(f){ const by={}; fwsOf(f).forEach(x=>(by[x.fw]=by[x.fw]||[]).push(x));
+  return `<div class="fwchips">${FW_ORDER.filter(k=>by[k]).map(k=>`<span class="fw" data-fw="${k}" style="--c:var(${FW[k].c})" data-tip="<b>${esc(FW[k].l)}</b><br>${by[k].map(x=>esc(x.ctrl+" · "+x.name)).join("<br>")}"><i></i>${FW[k].s}</span>`).join("")}</div>`; }
+function fillCtrl(){ const s=$("#fCtrl"); if(!st.fw){ s.innerHTML=`<option value="">Controle: escolha um framework</option>`; s.disabled=true; return; } s.disabled=false;
+  const m=new Map(); unique().forEach(f=>fwsOf(f).filter(x=>x.fw===st.fw).forEach(x=>{ const o=m.get(x.ctrl)||{n:0,name:x.name}; o.n++; m.set(x.ctrl,o); }));
+  s.innerHTML=`<option value="">Controle: todos</option>`+[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR",{numeric:true})).map(([c,o])=>`<option value="${esc(c)}">${esc(c)} · ${esc(o.name).slice(0,60)} (${o.n})</option>`).join(""); s.value=st.ctrl; }
+$("#fFw").innerHTML=`<option value="">Framework: todos</option>`+FW_ORDER.map(k=>`<option value="${k}">${esc(FW[k].l)}</option>`).join("");
+$("#fStatus").onchange=e=>{ st.status=e.target.value; st.page=0; renderFindings(); };
+$("#fOwner").onchange=e=>{ st.owner=e.target.value; st.page=0; renderFindings(); };
+$("#fFw").onchange=e=>{ st.fw=e.target.value; st.ctrl=""; fillCtrl(); st.page=0; renderFindings(); };
+$("#fCtrl").onchange=e=>{ st.ctrl=e.target.value; st.page=0; renderFindings(); };
+fillCtrl();
+function syncSelects(){ $("#fAccount").value=st.account; $("#fService").value=st.service; $("#fCategory").value=st.category; $("#fSource").value=st.source; $("#fRegion").value=st.region; $("#fStatus").value=st.status; $("#fOwner").value=st.owner; $("#fFw").value=st.fw; fillCtrl(); $("#q").value=st.q; $("#fDone").checked=st.done; $("#fDup").checked=st.dup; }
+const chips=$("#sevChips"); SEV.forEach(s=>{ const c=el("span",{class:"chip on "+s,"data-s":s,role:"button",tabindex:"0"},SEV_PT[s]); c.onclick=e=>{ if(e.shiftKey||e.metaKey) st.sev=new Set([s]); else st.sev.has(s)?st.sev.delete(s):st.sev.add(s); st.page=0; syncChips(); renderFindings(); }; chips.appendChild(c); });
+function syncChips(){ chips.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",st.sev.has(c.dataset.s))); }
+let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ st.q=e.target.value.trim().toLowerCase(); st.page=0; renderFindings(); },140); });
+$("#fDup").onchange=e=>{st.dup=e.target.checked;st.page=0;renderFindings();}; $("#fDone").onchange=e=>{st.done=e.target.checked;st.page=0;renderFindings();};
+$("#cExtra").onchange=e=>{st.extra=e.target.checked;renderFindings();}; $("#psize").onchange=e=>{st.psize=+e.target.value;st.page=0;renderFindings();};
+$("#prev").onclick=()=>{ if(st.page>0){st.page--;renderFindings();} }; $("#next").onclick=()=>{ st.page++; renderFindings(); };
+function clearFilters(render=true){ Object.assign(st,{q:"",account:"",service:"",category:"",source:"",region:"",fw:"",ctrl:"",status:"",owner:"",page:0}); st.sev=new Set(SEV); syncChips(); syncSelects(); if(render) renderFindings(); }
+$("#clearBtn").onclick=()=>clearFilters();
+function goFindings(field,val,extra){ clearFilters(false); if(field==="sev") st.sev=new Set([val]); else st[field]=val; if(extra) Object.assign(st,extra); syncChips(); syncSelects(); renderFindings(); showTab("findings"); }
+function filtered(ignoreDone){
+  return F.filter(f=>(st.dup||!f.duplicate_of) && (ignoreDone||st.done||st.status||!isDone(fKey(f))) && st.sev.has(f.severity)
+    && (!st.status||st.status==="*"||statusOf(fKey(f))===st.status) && (!st.owner||(st.owner==="-"?!ownerOf(fKey(f)):ownerOf(fKey(f))===st.owner))
+    && (!st.account||acctLabel(f)===st.account) && (!st.service||f.service===st.service) && (!st.category||f.category===st.category)
+    && (!st.source||f.source===st.source) && (!st.region||f.region===st.region)
+    && (!st.fw||fwsOf(f).some(x=>x.fw===st.fw&&(!st.ctrl||x.ctrl===st.ctrl)))
+    && (!st.q||[f.id,f.resource,f.resource_arn,f.problem,f.remediation,f.check_id,f.service,f.region,f.account_id,f.account_alias,f.ai_note,JSON.stringify(f.evidence||""),fwsOf(f).map(x=>x.ctrl+" "+x.name).join(" ")].join(" ").toLowerCase().includes(st.q)));
+}
+
+/* =====================================================================
+   7. VISAO GERAL
+   ===================================================================== */
+function renderOverview(){
+  const open=openFindings(), all=unique(), prog=progressWeighted();
+  const c={},ca={}; open.forEach(f=>c[f.severity]=(c[f.severity]||0)+1); all.forEach(f=>ca[f.severity]=(ca[f.severity]||0)+1); goneDone().forEach(v=>{ if(v.sev) ca[v.sev]=(ca[v.sev]||0)+1; });
+  // insights
+  const crit=open.filter(f=>f.severity==="CRITICAL"||f.severity==="HIGH"); const bySvc={}; crit.forEach(f=>bySvc[f.service]=(bySvc[f.service]||0)+1);
+  const topSvc=Object.entries(bySvc).sort((a,b)=>b[1]-a[1])[0];
+  const X=(DATA.exposure||[]).filter(x=>!isDone("x:"+x.id)); const xNoWaf=X.filter(x=>/sem WAF|WAF: Não|Não suportado/i.test(x.finding||"")).length;
+  const reg={}; open.forEach(f=>{ if(f.region&&f.region!=="global") reg[f.region]=(reg[f.region]||0)+1; }); const topReg=Object.entries(reg).sort((a,b)=>b[1]-a[1])[0];
+  const nAP=(DATA.attack_paths||[]).filter(p=>!isDone("p:"+p.id)).length;
+  const ins=[
+    !topSvc?"Nenhum achado crítico ou alto em aberto.":pct(topSvc[1],crit.length)>=30?`${esc(topSvc[0])} concentra ${topSvc[1]} dos ${crit.length} achados críticos e altos em aberto (${pct(topSvc[1],crit.length)}%). Comece por ele.`
+      :`Os ${crit.length} achados críticos e altos em aberto estão espalhados por ${Object.keys(bySvc).length} serviços. O que tem mais é ${esc(topSvc[0])}, com ${topSvc[1]}.`,
+    `${X.length} recursos expostos à internet seguem em aberto, ${xNoWaf} sem WAF.${topReg?` A região com mais achados é ${esc(topReg[0])} (${topReg[1]}).`:""}`,
+    `${prog.n} de ${prog.total} achados resolvidos, ou ${prog.w}% do risco ponderado.${nAP?` Restam ${nAP} itens em Caminhos de ataque.`:""}`];
+  $("#insights").innerHTML=`<div class="card ins"><h3>Em destaque ${helpBtn("insights")}</h3><ul class="inslist">${ins.map(t=>`<li>${t}</li>`).join("")}</ul></div>`;
+  // KPIs
+  const tiles=["CRITICAL","HIGH","MEDIUM","LOW"].map(s=>({s,n:c[s]||0,l:SEV_PT[s]+(s==="LOW"?` · +${c.INFO||0} info`:""),done:(ca[s]||0)-(c[s]||0),tot:ca[s]||0,col:SEVC(s),ic:s==="CRITICAL"?"flame":"alert"}));
+  $("#kpis").innerHTML=tiles.map(t=>`<div class="card tile" data-sev="${t.s}" style="--tc:${t.col}"><div class="top"><i class="dot" style="background:${t.col}"></i>${esc(t.l)}</div><div class="n">${fmt(t.n)}</div><div class="l">em aberto · ${t.done} ${t.done===1?"resolvido":"resolvidos"}</div><div class="bar" data-tip="${t.done} de ${t.tot} resolvidos"><i style="width:${pct(t.done,t.tot)}%;background:var(--ok)"></i></div></div>`).join("")+
+    `<div class="card tile" data-sev="" style="--tc:var(--accent)"><div class="top">Total em aberto ${helpBtn("kpis")}</div><div class="n">${fmt(open.length)}</div><div class="l">${F.length-all.length} duplicados ocultos</div><div class="bar"><i style="width:${pct(all.length-open.length,all.length)}%;background:var(--ok)"></i></div></div>`+
+    `<div class="card tile" data-done="1" style="--tc:var(--ok)"><div class="top">Resolvidos</div><div class="n">${fmt(prog.n)}</div><div class="l">${prog.w}% do risco ponderado</div><div class="bar"><i style="width:${prog.w}%;background:var(--ok)"></i></div></div>`;
+  $("#kpis").querySelectorAll(".tile").forEach(t=>t.onclick=()=>{ if(t.dataset.done) return showTab("done"); t.dataset.sev?goFindings("sev",t.dataset.sev):(clearFilters(),showTab("findings")); });
+  donut("#donutSev", SEV.map(s=>({label:SEV_PT[s],value:c[s]||0,color:SEVC(s),s})), fmt(open.length), "em aberto", seg=>goFindings("sev",seg.s));
+  gauge("#gaugeProg", prog.w, "ponderado por criticidade", `${prog.n} de ${prog.total} achados resolvidos (${pct(prog.n,prog.total)}% em quantidade)`);
+  const srcM={}; open.forEach(f=>srcM[f.source]=(srcM[f.source]||0)+1); const src=Object.entries(srcM).sort((a,b)=>b[1]-a[1]);
+  const srcSeg=src.slice(0,7).map(([k,v],i)=>({label:k,value:v,color:CAT(i)})); if(src.length>7) srcSeg.push({label:"Outras",value:src.slice(7).reduce((a,x)=>a+x[1],0),color:css("--info")});
+  donut("#donutSrc", srcSeg, String(src.length), "fontes", seg=>seg.label!=="Outras"&&goFindings("source",seg.label));
+  const pri=open.slice().sort((a,b)=>((a.priority??999)-(b.priority??999))||(SEV.indexOf(a.severity)-SEV.indexOf(b.severity))).slice(0,10);
+  $("#topList").innerHTML=pri.slice(0,5).map(f=>`<li><input type="checkbox" class="done" data-id="${esc(f.id)}" aria-label="Marcar como resolvido"><div><div class="l1"><span class="badge ${f.severity}">${SEV_PT[f.severity]}</span><b>${esc(f.service)}</b><span class="res">${esc(f.resource)}</span>${accounts.length>1?`<span class="small muted">${esc(f.account_alias||f.account_id)}</span>`:""}</div><div>${esc(String(f.problem).slice(0,220))}</div><div class="fix">Correção: ${esc(String(f.remediation).slice(0,260))}</div><div class="acts">${stSel(fKey(f))}${ownerOf(fKey(f))?`<span class="small muted">${esc(ownerOf(fKey(f)))}</span>`:""}<button class="link" data-copy="${esc(f.id)}">Copiar para ticket</button><button class="link" data-see="${esc(f.id)}">Ver no detalhe</button></div></div></li>`).join("")||`<li class="muted">Nada em aberto.</li>`;
+  $("#topList").querySelectorAll("input.done").forEach(cb=>cb.onclick=()=>{ const f=fById[cb.dataset.id]; setDone(fKey(f),true,metaOf(f)); toast("Resolvido. O próximo item entrou na lista."); });
+  $("#topList").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{ const f=fById[b.dataset.copy]; const txt=`[${SEV_PT[f.severity]}] ${f.service} · ${f.resource}${ownerOf(fKey(f))?"\nResponsável: "+ownerOf(fKey(f)):""}\nConta: ${f.account_alias||f.account_id} · Região: ${f.region}\nProblema: ${f.problem}\nCorreção: ${f.remediation}\nID do achado: ${f.id}`;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copiado.")).catch(()=>{ const t=el("textarea",{},esc(txt)); document.body.appendChild(t); t.select(); try{document.execCommand("copy"); toast("Copiado.");}catch(e){} t.remove(); }); });
+  $("#topList").querySelectorAll("[data-see]").forEach(b=>b.onclick=()=>{ const f=fById[b.dataset.see]; clearFilters(false); st.q=String(f.resource).toLowerCase(); st.open.add(f.id); syncSelects(); renderFindings(); showTab("findings"); });
+  renderEvolution();
+  // v6: acompanhamento por status e responsável (achados em aberto)
+  const stc={}, own={}; open.forEach(f=>{ const k=fKey(f), s2=statusOf(k); stc[s2]=(stc[s2]||0)+1; const o=ownerOf(k)||"Sem responsável"; (own[o]=own[o]||{})[f.severity]=((own[o]||{})[f.severity]||0)+1; });
+  stackBars("#barSt", ["open","doing","blocked"].map((s2,ix)=>({label:STS[s2].l,k:s2,total:stc[s2]||0,parts:[{v:stc[s2]||0,color:[css("--line2"),css("--accent"),css("--med")][ix],name:STS[s2].l}]})), r=>goFindings("status",r.k));
+  stackBars("#barOwner", Object.entries(own).map(([o,c3])=>({label:o,total:Object.values(c3).reduce((a,b)=>a+b,0),parts:SEV.map(s2=>({v:c3[s2]||0,cls:"c-"+s2,name:SEV_PT[s2]}))})).sort((a,b)=>(a.label==="Sem responsável")-(b.label==="Sem responsável")||b.total-a.total).slice(0,8), r=>goFindings("owner",r.label==="Sem responsável"?"-":r.label));
+  applyPersona();
+  const sums=(DATA.summaries||[]).filter(s=>s.markdown);
+  $("#execSummary").innerHTML=sums.length?sums.map(s=>(sums.length>1?`<h3>${esc(s.account)}</h3>`:"")+md(s.markdown)).join(""):`<p class="muted">Sem resumo da etapa 3 (IA). Gere <code>ai/executive_summary.md</code> para preencher este bloco.</p>`;
+  document.querySelectorAll("[data-sevlegend]").forEach(n=>n.innerHTML=SEV.map(s=>`<span><i style="background:${SEVC(s)}"></i>${SEV_PT[s]}</span>`).join(""));
+  stackBars("#barService", sevRows(open,f=>f.service,14), r=>goFindings("service",r.label));
+  stackBars("#barCategory", sevRows(open,f=>f.category,13), r=>goFindings("category",r.label));
+  stackBars("#barFw", FW_ORDER.map(k=>{ const it=open.filter(f=>fwsOf(f).some(x=>x.fw===k)); const c3={}; it.forEach(f=>c3[f.severity]=(c3[f.severity]||0)+1);
+    return {label:FW[k].l,k,total:it.length,parts:SEV.map(s=>({v:c3[s]||0,cls:"c-"+s,name:SEV_PT[s]}))}; }), r=>goFindings("fw",r.k));
+  const cm=new Map(); open.forEach(f=>fwsOf(f).forEach(x=>{ const key=x.fw+"|"+x.ctrl; const o=cm.get(key)||{fw:x.fw,ctrl:x.ctrl,name:x.name,c:{},total:0}; o.c[f.severity]=(o.c[f.severity]||0)+1; o.total++; cm.set(key,o); }));
+  stackBars("#barCtrl", [...cm.values()].sort((a,b)=>(b.c.CRITICAL||0)*100+(b.c.HIGH||0)*10+b.total-((a.c.CRITICAL||0)*100+(a.c.HIGH||0)*10+a.total)).slice(0,10)
+    .map(o=>({label:`${FW[o.fw].s} ${o.ctrl} · ${o.name}`,fw:o.fw,ctrl:o.ctrl,total:o.total,parts:SEV.map(s=>({v:o.c[s]||0,cls:"c-"+s,name:SEV_PT[s]}))})), r=>goFindings("fw",r.fw,{ctrl:r.ctrl}));
+  stackBars("#barPillar", sevRows(open,f=>f.wa_pillar,6));
+  if(accounts.length>1) stackBars("#barAccount", sevRows(open,acctLabel,12), r=>goFindings("account",r.label)); else $("#barAccount").innerHTML=`<div class="muted small">Relatório de uma conta. Para consolidar várias, passe várias execuções ao build_report.py.</div>`;
+  const cats=[...new Set(open.map(f=>f.category))].sort(); const regs=[...new Set(open.map(f=>f.region||"global"))].sort((a,b)=>a==="global"?1:b==="global"?-1:a.localeCompare(b));
+  const cnt={}; open.forEach(f=>{ const k=f.category+"|"+(f.region||"global"); cnt[k]=(cnt[k]||0)+1; });
+  heatmap("#heatCatReg", cats, regs, (r,c)=>cnt[r+"|"+c]||0, (r,c)=>{ clearFilters(false); st.category=r; st.region=c; syncSelects(); renderFindings(); showTab("findings"); });
+  // cobertura
+  const TOOLN={securityhub:"Security Hub",guardduty:"GuardDuty",inspector:"Inspector",config:"AWS Config",access_analyzer:"Access Analyzer",macie:"Macie"};
+  const tn=t=>TOOLN[t]||t; const many=(DATA.runs||[]).length>1;
+  const tools={}; (DATA.runs||[]).forEach(r=>Object.entries((r.coverage||{}).tools||{}).forEach(([t,o])=>{ tools[t]=tools[t]||{on:0,tot:0}; Object.values(o).forEach(v=>{tools[t].tot++; if(v) tools[t].on++;}); }));
+  $("#covRings").innerHTML=`<div class="grid g3">${Object.entries(tools).map(([t,o])=>{ const p=pct(o.on,o.tot); const col=p===100?css("--ok"):p>=50?css("--med"):css("--crit"); return `<div style="display:flex;gap:10px;align-items:center" data-tip="${esc(t)}: ligado em ${o.on} de ${o.tot} regiões">${ring(p,46,col,css("--panel2"))}<div><b>${p}%</b><div class="small muted">${esc(tn(t))}</div></div></div>`; }).join("")||"<div class='muted'>Sem dados</div>"}</div>`;
+  const al=[]; (DATA.runs||[]).forEach(r=>{ const c2=r.coverage||{}, who=r.account_alias||r.account_id;
+    Object.entries(c2.tools||{}).forEach(([t,regs2])=>{ const off=Object.entries(regs2).filter(([,v])=>!v).map(([k])=>k); if(off.length) al.push(`${many?`<b>${esc(who)}</b> · `:""}${esc(tn(t))} desligado em ${off.length} de ${Object.keys(regs2).length} regiões: ${esc(off.slice(0,6).join(", "))}${off.length>6?"…":""}`); });
+    if(c2.trusted_advisor===false) al.push(`${many?`<b>${esc(who)}</b> · `:""}Trusted Advisor completo indisponível: exige plano de suporte Business ou superior.`);
+    if((c2.access_denied||[]).length) al.push(`${many?`<b>${esc(who)}</b> · `:""}${c2.access_denied.length} ${c2.access_denied.length===1?"operação":"operações"} com acesso negado.`); });
+  $("#covAlerts").innerHTML=al.length?`<ul class="covlist">${al.map(a=>`<li>${a}</li>`).join("")}</ul>`:`<div class="muted">Sem lacunas relevantes.</div>`;
+}
+function md(s){ const lines=String(s).split(/\r?\n/); let out="",inList=false; const inline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  for(const l of lines){ const h=l.match(/^(#{1,3})\s+(.*)/),li=l.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)/); if(li){ if(!inList){out+="<ul>";inList=true} out+=`<li>${inline(li[1])}</li>`; continue; } if(inList){out+="</ul>";inList=false} if(h) out+=`<h3>${inline(h[2])}</h3>`; else if(l.trim()) out+=`<p>${inline(l)}</p>`; } return out+(inList?"</ul>":""); }
+
+/* =====================================================================
+   8. ACHADOS (tabela)
+   ===================================================================== */
+const COLS=[{k:"done",t:"Status",cls:"st",v:f=>Object.keys(STS).indexOf(statusOf(fKey(f))),html:f=>stSel(fKey(f))+(ownerOf(fKey(f))?`<div class="own" title="Responsável">${esc(ownerOf(fKey(f)))}</div>`:"")},
+  {k:"account",t:"Conta",v:f=>acctLabel(f),cls:"nw small"},{k:"service",t:"Serviço",v:f=>f.service},{k:"resource",t:"Recurso",v:f=>f.resource,cls:"res"},
+  {k:"severity",t:"Criticidade",v:f=>SEV.indexOf(f.severity),html:f=>`<span class="badge ${f.severity}">${SEV_PT[f.severity]}</span>${f.ai_adjusted?' <span class="badge ai" title="Ajustada pela IA">IA</span>':""}`},
+  {k:"category",t:"Categoria e frameworks",v:f=>f.category,cls:"catcell",html:f=>`<span class="cat">${esc(f.category)}</span>${fwChips(f)}`},
+  {k:"problem",t:"Problema",v:f=>f.problem,cls:"prob",html:f=>{ const it=ST.items[fKey(f)]||{}; return `${f.scan_state==="novo"&&DATA.previous_scan?`<span class="badge plain tagnew" data-tip="Não aparecia na varredura de ${esc(DATA.previous_scan)}">Novo</span> `:""}${it.reopened?`<span class="badge plain tagre" data-tip="Marcado como resolvido${it.reopened.marked_by?" por "+esc(it.reopened.marked_by):""} em ${esc(new Date(it.reopened.marked_at).toLocaleDateString("pt-BR"))}, mas ainda detectado na varredura de ${esc(it.reopened.seen)}">Ainda detectado</span> `:""}${it.accepted?`<span class="badge plain" data-tip="Exceção aceita: não é reaberto pelas varreduras">Exceção aceita</span> `:""}${esc(f.problem)}`; }},{k:"remediation",t:"Correção",v:f=>f.remediation,cls:"fix"}];
+const EXTRA=[{k:"region",t:"Região",v:f=>f.region,cls:"nw"},{k:"source",t:"Fonte",v:f=>f.source},{k:"wa",t:"Pilar WA",v:f=>f.wa_pillar}];
+function metaOf(f){ return {type:"Achado",label:`${f.service} · ${f.resource}: ${String(f.problem).slice(0,120)}`,sev:f.severity,svc:f.service,acct:f.account_alias||f.account_id}; }
+function renderFindings(){
+  const cols=st.extra?COLS.slice(0,4).concat(EXTRA,COLS.slice(4)):COLS;
+  const head=$("#fhead"); head.innerHTML="";
+  cols.forEach(c=>{ const th=el("th",{},esc(c.t)); if(st.sort.k===c.k){th.classList.add("sorted"); if(st.sort.asc) th.classList.add("asc");} th.onclick=()=>{st.sort={k:c.k,asc:st.sort.k===c.k?!st.sort.asc:true};renderFindings();}; head.appendChild(th); });
+  const col=cols.find(c=>c.k===st.sort.k)||COLS[4];
+  const rows=filtered().sort((a,b)=>{ const x=col.v(a),y=col.v(b); const r=(typeof x==="number"&&typeof y==="number")?x-y:String(x??"").localeCompare(String(y??""),"pt-BR",{numeric:true}); return (st.sort.asc?r:-r)||(SEV.indexOf(a.severity)-SEV.indexOf(b.severity)); });
+  const pages=Math.max(1,Math.ceil(rows.length/st.psize)); if(st.page>=pages) st.page=pages-1;
+  const body=$("#fbody"); body.innerHTML="";
+  if(!rows.length) body.innerHTML=`<tr><td colspan="${cols.length}" class="empty">Nenhum achado com esses filtros.</td></tr>`;
+  rows.slice(st.page*st.psize,(st.page+1)*st.psize).forEach(f=>{
+    const k=fKey(f), tr=el("tr",{class:"row"+(st.open.has(f.id)?" open":"")+(isDone(k)?" done":"")});
+    cols.forEach(c=>{ const td=el("td",c.cls?{class:c.cls}:{}); if(c.html) td.innerHTML=c.html(f); else td.textContent=String(c.v(f)??""); tr.appendChild(td); });
+    tr.onclick=e=>{ if(e.target.closest("input,textarea,button,a,select")) return; st.open.has(f.id)?st.open.delete(f.id):st.open.add(f.id); renderFindings(); };
+    body.appendChild(tr);
+    if(st.open.has(f.id)){ const s0=ST.items[k]||{}; const d=el("tr",{class:"detail"}), td=el("td",{colspan:cols.length});
+      const refs=(f.references||[]).filter(Boolean).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join("<br>");
+      td.innerHTML=`<div class="dgrid"><b>ID</b><span style="font-family:var(--mono)">${esc(f.id)} · ${esc(f.check_id)}</span><b>Conta / região</b><span>${esc(acctLabel(f))} · ${esc(f.region)}</span>
+        <b>ARN</b><span style="font-family:var(--mono);word-break:break-all">${esc(f.resource_arn||"—")}</span><b>Categoria</b><span>${esc(f.category)}</span><b>Well-Architected</b><span>${esc(f.wa_pillar)} · ${esc(f.wa_question||"")}</span>
+        <b>Frameworks</b><div class="fwlist">${fwsOf(f).map(x=>`<div class="it"><span><span class="fw" data-fw="${x.fw}" style="--c:var(${FW[x.fw].c})"><i></i>${FW[x.fw].s}</span> <b>${esc(x.ctrl)}</b></span><span>${esc(x.name)}</span><span class="why">${esc(x.why)}</span></div>`).join("")||"<span class='muted'>—</span>"}</div>
+        <b>Fonte</b><span>${esc(f.source)}${f.duplicate_of?` · duplicado de <code>${esc(f.duplicate_of)}</code>`:""}</span>
+        ${f.ai_note?`<b>Análise IA</b><span>${esc(f.ai_note)}${f.severity_original?` (original: ${esc(SEV_PT[f.severity_original]||f.severity_original)})`:""}</span>`:""}
+        ${refs?`<b>Referências</b><span>${refs}</span>`:""}
+        <b>Acompanhamento</b><div>${trackBox(k).replace('class="track"','class="track" style="margin:0;padding:0;border:0"')}<div class="small muted" style="margin-top:6px">${s0.at?`Última alteração em ${esc(new Date(s0.at).toLocaleString("pt-BR"))}${s0.by?" por "+esc(s0.by):""}. `:""}Resolvido volta a abrir se a próxima varredura ainda encontrar o problema; Falso positivo, Cancelado e Risco aceito não voltam.</div></div>
+        <b>Histórico</b><span class="small">${f.first_seen?`Visto pela primeira vez em ${esc(f.first_seen)}. `:""}${ST.log.filter(e=>e.k===k).slice(-6).map(e=>`${esc(new Date(e.at).toLocaleDateString("pt-BR"))}: ${esc(e.action)}${e.by?" ("+esc(e.by)+")":""}${e.note?" · "+esc(e.note):""}`).join("<br>")||"Sem ações registradas."}</span>
+        <b>Evidência</b><pre>${esc(f.evidence?JSON.stringify(f.evidence,null,2):"—")}</pre></div>${f.gateway?gatewayPanel(f.gateway):""}`;
+      d.appendChild(td); body.appendChild(d); }
+  });
+  body.querySelectorAll(".fw[data-fw]").forEach(ch=>ch.onclick=e=>{ e.stopPropagation(); st.fw=ch.dataset.fw; st.ctrl=""; st.page=0; syncSelects(); renderFindings(); });
+  $("#pinfo").textContent=`${rows.length} ${rows.length===1?"achado":"achados"} · página ${st.page+1} de ${pages}`;
+  // mini-graficos do filtro
+  const fr=filtered(true).filter(f=>st.done||!isDone(fKey(f))); const cs={}; fr.forEach(f=>cs[f.severity]=(cs[f.severity]||0)+1);
+  const box=$("#fSummary"); box.innerHTML=`<div class="card"><h3>Filtro atual por criticidade</h3><div id="fsD"></div></div><div class="card"><h3>Serviços no filtro</h3><div class="bars" id="fsB"></div></div><div class="card"><h3>Categorias no filtro</h3><div class="bars" id="fsC"></div></div><div class="card"><h3>Frameworks no filtro ${helpBtn("fw-overview")}</h3><div class="bars" id="fsF"></div></div>`;
+  donut("#fsD", SEV.map(s=>({label:SEV_PT[s],value:cs[s]||0,color:SEVC(s),s})), fmt(fr.length), "no filtro", seg=>{ st.sev=new Set([seg.s]); syncChips(); renderFindings(); });
+  stackBars("#fsB", sevRows(fr,f=>f.service,6), r=>{ st.service=r.label; syncSelects(); renderFindings(); });
+  stackBars("#fsC", sevRows(fr,f=>f.category,6), r=>{ st.category=r.label; syncSelects(); renderFindings(); });
+  stackBars("#fsF", FW_ORDER.map(k=>{ const it=fr.filter(f=>fwsOf(f).some(x=>x.fw===k)); const c3={}; it.forEach(f=>c3[f.severity]=(c3[f.severity]||0)+1); return {label:FW[k].s,k,total:it.length,parts:SEV.map(s=>({v:c3[s]||0,cls:"c-"+s,name:SEV_PT[s]}))}; }), r=>{ st.fw=r.k; st.ctrl=""; syncSelects(); renderFindings(); });
+}
+$("#csvBtn").onclick=()=>{ const cols=["status","responsavel","account_id","account_alias","service","resource","severity","problem","remediation","region","category","source","wa_pillar","check_id","resource_arn","id","frameworks","nota"]; const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  download("achados-seguranca-aws.csv","﻿"+cols.join(";")+"\n"+filtered().map(f=>cols.map(c=>q(c==="severity"?SEV_PT[f.severity]:c==="status"?STS[statusOf(fKey(f))].l:c==="responsavel"?ownerOf(fKey(f)):c==="nota"?(ST.items[fKey(f)]||{}).note:c==="frameworks"?fwsOf(f).map(x=>x.fw+" "+x.ctrl).join(", "):f[c])).join(";")).join("\n"),"text/csv;charset=utf-8"); };
+$("#jsonBtn").onclick=()=>download("achados-seguranca-aws.json",JSON.stringify(filtered(),null,1),"application/json");
+
+/* =====================================================================
+   9. PAINEL DE ENDPOINTS DO API GATEWAY
+   ===================================================================== */
+function gatewayPanel(gid){ const g=(DATA.gateways||{})[gid]; if(!g) return ""; const eps=g.endpoints||[]; const bad=e=>!e.protected||!e.integration_ok||e.timeout_low;
+  const entr=(g.custom_domains||[]).map(x=>`https://${esc(x.domain)}${x.basePath&&x.basePath!=="(none)"?"/"+esc(x.basePath):""} → ${esc(x.stage||"")}${x.mtls?" · mTLS":""}`).concat(g.default_endpoint?[esc(g.default_endpoint)+" (padrão)"]:[]);
+  const rows=eps.map(e=>`<tr class="${bad(e)?"bad":"okrow"}"><td>${esc(e.method)}</td><td class="mono">${esc(e.path)}</td><td>${e.protected?esc(e.auth):`<span class="badge HIGH">${esc(e.auth)}</span>`}</td><td>${esc(e.auth_header)}</td><td>${e.api_key?"sim":"não"}</td><td>${e.integration_ok?esc(e.integration):`<span class="badge HIGH">${esc(e.integration)}</span>`}</td><td class="mono">${esc(e.backend||"—")}</td><td>${e.timeout_ms?(e.timeout_low?`<span class="badge MEDIUM">${(e.timeout_ms/1000).toFixed(1)}s</span>`:(e.timeout_ms/1000).toFixed(1)+"s"):"—"}</td></tr>`).join("");
+  return `<div class="gw"><div class="gwh"><div><b>Gateway</b>${esc(g.kind)} · ${esc(g.name)} (${esc(g.api_id)}) · ${esc((g.types||[]).join("/"))}</div><div><b>Stages</b>${esc((g.stages||[]).join(", ")||"nenhum (não deployado)")}</div><div><b>WAF</b>${esc(g.waf)}</div><div><b>TLS</b>${(g.tls||[]).map(esc).join("<br>")}</div><div><b>Entradas</b>${entr.join("<br>")||"—"}</div><div><b>Resource policy</b>${esc(g.resource_policy)}</div></div>
+   <div class="gwbar"><span>${eps.length} ${eps.length===1?"endpoint":"endpoints"} · ${eps.filter(e=>!e.protected).length} sem autorização · ${eps.filter(e=>!e.integration_ok).length} integração fora do padrão · ${eps.filter(e=>e.timeout_low).length} timeout &lt; 29s</span><label class="ck"><input type="checkbox" class="gwOnly"> só com problema</label>${helpBtn("gateway")}</div>
+   <div style="overflow:auto"><table><thead><tr><th>Método</th><th>Path</th><th>Autorização</th><th>Header Authorization</th><th>API key</th><th>Integração</th><th>Backend</th><th>Timeout</th></tr></thead><tbody>${rows||"<tr><td colspan=8 class='muted'>Sem endpoints</td></tr>"}</tbody></table></div></div>`; }
+document.addEventListener("change",e=>{ if(e.target.classList.contains("gwOnly")) e.target.closest(".gw").classList.toggle("onlybad",e.target.checked); });
+
+/* =====================================================================
+   10. CAMINHOS DE ATAQUE
+   ===================================================================== */
+const GROUPS={correlation:{l:"Correlação",c:"--accent",ic:"route",sub:"achados encadeados pelo atacante"},red:{l:"Red Team",c:"--s8",ic:"target",sub:"técnicas MITRE ATT&CK possíveis na conta"},blue:{l:"Blue Team",c:"--s1",ic:"eye",sub:"você detectaria? como conter e recuperar"}};
+const pst={group:"all", lim:{}, mem:{}};
+const grpOf=p=>GROUPS[p.group]?p.group:"correlation";
+function pathMeta(p){ return {type:grpOf(p)==="correlation"?"Caminho de ataque":GROUPS[grpOf(p)].l,label:p.title,sev:p.severity,svc:GROUPS[grpOf(p)].l,acct:p.account_alias||p.account_id}; }
+const gBadge=g=>`<span class="gbadge" style="--c:var(${GROUPS[g].c})"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">${ICON[GROUPS[g].ic]}</svg>${GROUPS[g].l}</span>`;
+const detBadge=(p,clickable)=>p.detectable?`<span class="badge det ${p.detectable==="Sim"?"Sim":p.detectable==="Parcial"?"MEDIUM":"CRITICAL"}" ${clickable&&p.pair?`data-jump="${esc(p.pair)}"`:""} data-tip="${clickable&&p.pair?"Ver o item do outro time":"Detecção"}">Detectável: ${esc(p.detectable)}</span>`:"";
+const techChip=t=>t?`<a class="tech" href="${esc(t.url||("https://attack.mitre.org/techniques/"+String(t.id).replace(".","/")+"/"))}" target="_blank" rel="noopener" data-tip="Abrir a técnica no MITRE ATT&amp;CK">${esc(t.id)} · ${esc(t.name)}</a> <span class="small muted">tática: ${esc(t.tactic||"")}</span>`:"";
+const ulist=(title,arr,ordered,help)=>(arr||[]).length?`<div style="margin-top:8px"><b>${title}</b>${help?" "+helpBtn(help):""}<${ordered?"ol":"ul"} class="small">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${ordered?"ol":"ul"}></div>`:"";
+function compTable(comps,title){ return comps.length?`<div style="margin-top:8px"><b>${title}</b><div class="tablewrap" style="margin-top:6px"><table><thead><tr><th>Componente</th><th>Serviço</th><th>Problema</th><th>Correção</th><th></th></tr></thead><tbody>${comps.map(x=>`<tr${x.finding_id&&isDone("f:"+x.finding_id)?' class="done"':""}><td class="res">${esc(x.resource)}</td><td>${esc(x.service||"")}</td><td>${x.severity?`<span class="badge ${esc(x.severity)}">${SEV_PT[x.severity]||""}</span> `:""}${esc(x.issue||"")}</td><td class="fix">${esc(x.fix||"")}</td><td>${x.finding_id?`<span class="rchip" data-r="${esc(x.finding_id)}">ver achado</span>`:`<span class="rchip" data-r="${esc(x.resource)}">buscar</span>`}</td></tr>`).join("")}</tbody></table></div></div>`:""; }
+// v6: casos de um caminho agrupado (mesma regra em vários recursos), 15 por vez
+function memberTable(p){
+  const M=p.members||[], lim=pst.mem[p.id]||15;
+  return `<div style="margin-top:8px"><b>Casos (${M.length})</b><div class="tablewrap" style="margin-top:6px"><table class="mem"><thead><tr><th>Criticidade</th><th>Caso</th><th>Recursos</th><th></th></tr></thead><tbody>${M.slice(0,lim).map(m=>`<tr><td><span class="badge ${esc(m.severity)}">${SEV_PT[m.severity]||esc(m.severity)}</span>${m.incident?' <span class="badge CRITICAL">Alerta ativo</span>':""}${m.detectable?`<div class="small muted">detectável: ${esc(m.detectable)}</div>`:""}</td><td>${esc(m.title)}</td><td class="res small">${(m.resources||[]).map(esc).join("<br>")}</td><td>${(m.finding_ids||[]).length?`<span class="rchip" data-r="${esc(m.finding_ids[0])}">ver achado</span>`:(m.resources||[]).length?`<span class="rchip" data-r="${esc(m.resources[0])}">buscar</span>`:""}</td></tr>`).join("")}</tbody></table></div>${M.length>lim?`<div class="more"><button data-mem="${esc(p.id)}">Mostrar mais ${Math.min(15,M.length-lim)} de ${M.length-lim} restantes</button></div>`:""}</div>`;
+}
+function pathCard(p){
+  const g=grpOf(p), k="p:"+p.id, comps=p.components||[], done=isDone(k);
+  const c2=el("div",{class:"card path "+(p.severity||"")+" "+g,id:"card-"+p.id});
+  const head=`<h4><span class="badge ${esc(p.severity)}">${SEV_PT[p.severity]||esc(p.severity)}</span> <span style="${done?"text-decoration:line-through;opacity:.6":""}">${esc(p.title)}</span></h4>
+    <div class="small" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${gBadge(g)} <span class="badge ${/IA/i.test(p.origin||"")?"ai":"plain INFO"}">${esc(p.origin||"Análise IA")}</span>${p.incident?' <span class="badge CRITICAL">Alerta ativo</span>':""} ${detBadge(p,true)} <span class="muted">${esc(p.account_alias||p.account_id||"")} ${p.likelihood?`· probabilidade: ${esc(p.likelihood)}`:""} ${p.impact?`· impacto: ${esc(p.impact)}`:""}</span></div>
+    ${p.technique?`<div style="margin-top:8px">${techChip(p.technique)}${(p.techniques_extra||[]).map(t=>`<br>${techChip(t)}`).join("")}</div>`:""}
+    ${p.grouped?`<div class="grpnote">Mesma regra em ${(p.members||[]).length} casos. A análise abaixo é do caso mais grave e vale para os demais; a lista de casos está no fim.</div>`:""}`;
+  let body="";
+  if(g==="blue"){
+    body=`${p.narrative?`<p>${esc(p.narrative)}</p>`:""}
+      <div><b>Controles que detectariam</b> ${helpBtn("detectavel")}<div class="tablewrap" style="margin-top:6px"><table class="dtab"><thead><tr><th>Controle</th><th>Sinal que alertaria</th><th>Estado na conta</th></tr></thead><tbody>${(p.detections||[]).map(d=>`<tr><td class="nw"><b>${esc(d.control)}</b>${d.alerts===false?'<div class="small muted">só registra</div>':""}</td><td class="small mono">${esc(d.signal)}</td><td class="st"><span class="badge ${d.ok===true?"ok":d.ok===null?"MEDIUM":"CRITICAL"}">${d.ok===true?"Ativo":d.ok===null?"Parcial":"Inativo"}</span><div class="small muted" style="white-space:normal">${esc(d.status)}</div></td></tr>`).join("")}</tbody></table></div></div>
+      ${p.gap?`<div style="margin-top:8px"><b>Lacuna</b><div class="gap">${esc(p.gap)}</div></div>`:""}
+      ${ulist("Fechar a lacuna de detecção",p.mitigations)}
+      <div class="cols2">${ulist("Conter",p.contain)}${ulist("Recuperar",p.recover)}</div>
+      ${ulist("Como validar a detecção (teste autorizado)",p.validate,false,"validar")}
+      ${compTable(comps,"Achados relacionados")}
+      ${p.analysis?`<details style="margin-top:8px"><summary class="small">Como chegamos aqui</summary><p class="small">${esc(p.analysis)}</p></details>`:""}`;
+  } else {
+    const seenC=new Set(); const chainNodes=[{resource:"Internet / atacante",service:"origem"}].concat(comps.filter(x=>!seenC.has(x.resource)&&seenC.add(x.resource)).slice(0,7));
+    body=`<div class="chain">${chainNodes.map((n,i)=>`${i?'<div class="ar"></div>':""}<div class="nd ${esc(n.severity||"")}" data-tip="${esc(n.issue||n.service||"")}"><b>${esc(n.resource)}</b><span>${esc(n.service||"")}</span></div>`).join("")}</div>
+      ${p.narrative?`<p>${esc(p.narrative)}</p>`:""}
+      ${p.analysis?`<div><b>Como chegamos aqui</b><p class="small" style="margin:4px 0">${esc(p.analysis)}</p></div>`:""}
+      ${ulist("O que foi analisado",p.evidence)}
+      ${ulist(g==="red"?"Como o atacante faria":"Passos do ataque",p.steps,true)}
+      ${compTable(comps,"Componentes no caminho (o que corrigir)")}
+      ${ulist("Quebrar a cadeia",p.mitigations)}
+      ${ulist("Como validar (teste autorizado)",p.validate,false,"validar")}
+      ${p.gateway?`<details class="gwd"><summary>Ver endpoints do gateway</summary>${gatewayPanel(p.gateway)}</details>`:""}`;
+  }
+  c2.innerHTML=head+body+(p.grouped?memberTable(p):"")+trackBox(k);
+  return c2;
+}
+function jumpTo(id){ const P=DATA.attack_paths||[]; const t=P.find(x=>x.id===id); if(!t) return; if(isDone("p:"+id)) $("#pDone").checked=true; pst.group="all"; pst.lim[grpOf(t)]=1e9; renderPaths();
+  const n=document.getElementById("card-"+id); if(n){ n.scrollIntoView({behavior:"smooth",block:"center"}); n.classList.add("flash"); setTimeout(()=>n.classList.remove("flash"),1600); } }
+function renderPaths(){
+  const P=(DATA.attack_paths||[]); const showDone=$("#pDone").checked;
+  const openP=P.filter(p=>!isDone("p:"+p.id)); const c={}; openP.forEach(p=>c[p.severity]=(c[p.severity]||0)+1);
+  const red=openP.filter(p=>grpOf(p)==="red"), noDet=red.filter(p=>p.detectable==="Não").length, partDet=red.filter(p=>p.detectable==="Parcial").length;
+  const inc=openP.filter(p=>p.incident).length;
+  $("#pathTiles").innerHTML=[["CRITICAL","flame"],["HIGH","alert"]].map(([s,i])=>`<div class="card tile" style="--tc:${SEVC(s)}"><div class="top">${SEV_PT[s]}s</div><div class="n">${c[s]||0}</div><div class="l">em aberto nos três grupos</div></div>`).join("")+
+   `<div class="card tile" style="--tc:var(--s8)"><div class="top">Técnicas sem detecção ${helpBtn("detectavel")}</div><div class="n">${noDet} / ${partDet}</div><div class="l">${noDet} sem alerta, ${partDet} com alerta parcial${inc?` · ${inc} ${inc===1?"alerta ativo":"alertas ativos"}`:""}</div></div>`+
+   `<div class="card tile" style="--tc:var(--ok)"><div class="top">Encerrados</div><div class="n">${P.length-openP.length}</div><div class="l">de ${P.length} itens</div><div class="bar"><i style="width:${pct(P.length-openP.length,P.length)}%;background:var(--ok)"></i></div></div>`;
+  const cnt=g=>openP.filter(p=>g==="all"||grpOf(p)===g).length;
+  $("#grpChips").innerHTML=[["all","Todos"]].concat(Object.entries(GROUPS).map(([k,v])=>[k,v.l])).map(([k,l])=>`<button data-g="${k}" class="${pst.group===k?"on":""}">${esc(l)} (${cnt(k)})</button>`).join("");
+  $("#grpChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{ pst.group=b.dataset.g; renderPaths(); });
+  const box=$("#paths"); box.innerHTML="";
+  const groups=pst.group==="all"?Object.keys(GROUPS):[pst.group];
+  groups.forEach(g=>{ const all=P.filter(p=>grpOf(p)===g); const list=all.filter(p=>showDone||!isDone("p:"+p.id)).sort((a,b)=>(b.incident?1:0)-(a.incident?1:0)||SEV.indexOf(a.severity)-SEV.indexOf(b.severity));
+    const G=GROUPS[g]; box.appendChild(el("div",{class:"grph"},`<span class="ico" style="background:color-mix(in srgb, var(${G.c}) 16%, transparent)">${icon(G.ic,`var(${G.c})`)}</span><b>${G.l}</b> <span class="sub">${esc(G.sub)} · ${all.filter(p=>!isDone("p:"+p.id)).length} em aberto de ${all.length}</span>${helpBtn("grp-"+g)}`));
+    const grid=el("div",{class:"grid"});
+    if(!list.length) grid.innerHTML=`<div class="card empty">${all.length?"Todos os itens deste grupo foram resolvidos.":"Nenhum item neste grupo."}</div>`;
+    const lim=pst.lim[g]||20; list.slice(0,lim).forEach(p=>grid.appendChild(pathCard(p))); box.appendChild(grid);
+    if(list.length>lim){ const m=el("div",{class:"more"},`<button>Mostrar mais ${Math.min(20,list.length-lim)} de ${list.length-lim} restantes</button>`); m.querySelector("button").onclick=()=>{ pst.lim[g]=lim+20; renderPaths(); }; box.appendChild(m); } });
+  box.querySelectorAll("[data-mem]").forEach(b=>b.onclick=()=>{ pst.mem[b.dataset.mem]=(pst.mem[b.dataset.mem]||15)+15; renderPaths(); });
+  box.querySelectorAll(".rchip").forEach(ch=>ch.onclick=()=>{ clearFilters(false); st.dup=true; st.done=true; st.q=ch.dataset.r.toLowerCase(); syncSelects(); renderFindings(); showTab("findings"); });
+  box.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>jumpTo(b.dataset.jump));
+}
+$("#pDone").onchange=()=>renderPaths();
+
+/* =====================================================================
+   11. CORRELACOES (grafo em camadas, SVG, zoom/pan)
+   ===================================================================== */
+const G=DATA.graph||{nodes:[],edges:[]};
+const TIERS=["Origem","DNS","Borda / entrada","Computação","Dados","Suporte (SG / IAM / ACM)"];
+const KIND_IC={internet:"NET",dns:"DNS",cdn:"CDN",lb:"LB",api:"API",compute:"VM",function:"FN",container:"CTR",k8s:"K8S",db:"DB",storage:"S3",queue:"MSG",sg:"SG",iam:"IAM",cert:"TLS",external:"EXT",snapshot:"SNAP",search:"OS",dangling:"!"};
+TIERS.forEach((t,i)=>$("#gTier").insertAdjacentHTML("beforeend",`<option value="${i}">${esc(t)}</option>`));
+let view={x:0,y:0,k:1}, gsel=null, layout=null;
+const fById=Object.fromEntries(F.map(f=>[f.id,f]));
+function nodeSev(n){ let best=null; (n.findings||[]).forEach(id=>{ const f=fById[id]; if(!f||isDone("f:"+id)) return; if(!best||SEV.indexOf(f.severity)<SEV.indexOf(best)) best=f.severity; }); return best; }
+function computeGraph(){
+  const q=($("#gq").value||"").toLowerCase(), reach=$("#gReach").checked, onlyF=$("#gFind").checked, tierF=$("#gTier").value;
+  const out={}, inn={}; G.edges.forEach(e=>{ (out[e.s]=out[e.s]||[]).push(e); (inn[e.t]=inn[e.t]||[]).push(e); });
+  let keep=new Set(G.nodes.map(n=>n.id));
+  if(reach){ keep=new Set(); const stack=G.nodes.filter(n=>n.tier===0).map(n=>n.id); while(stack.length){ const id=stack.pop(); if(keep.has(id)) continue; keep.add(id); (out[id]||[]).forEach(e=>stack.push(e.t)); } }
+  let nodes=G.nodes.filter(n=>keep.has(n.id));
+  if(onlyF){ const withF=new Set(nodes.filter(n=>nodeSev(n)).map(n=>n.id)); nodes=nodes.filter(n=>withF.has(n.id)||n.tier===0||(out[n.id]||[]).some(e=>withF.has(e.t))); }
+  if(tierF!=="") nodes=nodes.filter(n=>String(n.tier)===tierF||n.tier===0);
+  if(q){ const hit=new Set(nodes.filter(n=>(n.label+" "+n.sub+" "+n.id).toLowerCase().includes(q)).map(n=>n.id)); const nb=new Set(hit); G.edges.forEach(e=>{ if(hit.has(e.s)) nb.add(e.t); if(hit.has(e.t)) nb.add(e.s); }); nodes=nodes.filter(n=>nb.has(n.id)); }
+  // v6: contas grandes. Acima de MAPMAX nós, mostra a origem e os mais graves; "mostrar todos" desenha tudo.
+  const MAPMAX=400, big=nodes.length>MAPMAX; $("#gAllL").hidden=!big;
+  if(big && !$("#gAll").checked){ const total=nodes.length;
+    const score=n=>n.tier===0?-1:(nodeSev(n)?SEV.indexOf(nodeSev(n)):9);
+    nodes=nodes.slice().sort((a,b)=>score(a)-score(b)||(b.findings||[]).length-(a.findings||[]).length).slice(0,MAPMAX);
+    $("#gNote").hidden=false; $("#gNote").textContent=`Mostrando ${MAPMAX} de ${total} recursos: as origens e os que têm os achados mais graves. Use a busca ou "mostrar todos".`;
+  } else $("#gNote").hidden=true;
+  const ids=new Set(nodes.map(n=>n.id)); const edges=G.edges.filter(e=>ids.has(e.s)&&ids.has(e.t));
+  const adj={}; edges.forEach(e=>{ (adj[e.s]=adj[e.s]||[]).push(e.t); (adj[e.t]=adj[e.t]||[]).push(e.s); });
+  // camadas + ordenacao por baricentro (2 passadas)
+  const layers=TIERS.map(()=>[]); nodes.forEach(n=>layers[Math.min(5,Math.max(0,n.tier))].push(n));
+  const sevIdx=n=>{ const s=nodeSev(n); return s?SEV.indexOf(s):9; };
+  layers.forEach(L=>L.sort((a,b)=>sevIdx(a)-sevIdx(b)||a.label.localeCompare(b.label)));
+  const pos={}; const narrow=($("#gcanvas").clientWidth||900)<700; const PER=narrow?4:12, DX=narrow?135:150, DY=150, SUBY=82;
+  const place=()=>{ let y=40; layers.forEach((L,ti)=>{ if(!L.length) return; const rows=Math.ceil(L.length/PER); for(let r=0;r<rows;r++){ const seg=L.slice(r*PER,(r+1)*PER); const w=(seg.length-1)*DX; seg.forEach((n,i)=>pos[n.id]={x:i*DX-w/2,y:y+r*SUBY,t:ti}); } L._y=y; y+=DY+(rows-1)*SUBY; }); };
+  place();
+  for(let it=0;it<2;it++){ layers.forEach(L=>{ L.forEach(n=>{ const nb=(adj[n.id]||[]).map(x=>pos[x]).filter(Boolean); n._b=nb.length?nb.reduce((a,p)=>a+p.x,0)/nb.length:pos[n.id].x; }); L.sort((a,b)=>a._b-b._b); }); place(); }
+  return {nodes,edges,pos,layers};
+}
+function drawGraph(fit){
+  if(!$("#tab-graph").classList.contains("active")) return;
+  layout=computeGraph(); const {nodes,edges,pos,layers}=layout; const svg=$("#gsvg"); const showL=$("#gLabels").checked;
+  $("#cnt-graph").textContent=G.nodes.length||"";
+  if(!nodes.length){ svg.innerHTML=`<text x="50%" y="50%" text-anchor="middle" fill="${css("--muted")}">Nenhum nó com esses filtros.</text>`; svg.removeAttribute("viewBox"); return; }
+  const col=n=>{ const s=nodeSev(n); return s?SEVC(s):(n.kind==="internet"?css("--accent"):css("--info")); };
+  let h=`<g id="gview">`;
+  layers.forEach((L,ti)=>{ if(L.length) h+=`<text x="${Math.min(...L.map(n=>pos[n.id].x))-90}" y="${L._y-34}" font-size="11" font-weight="700" fill="${css("--muted")}" letter-spacing=".06em">${esc(TIERS[ti].toUpperCase())}</text>`; });
+  const NB=Object.fromEntries(nodes.map(n=>[n.id,n]));
+  edges.forEach((e,i)=>{ const a=pos[e.s],b=pos[e.t]; if(!a||!b) return; const y1=a.y+26,y2=b.y-26,my=(y1+y2)/2; const tn=NB[e.t]; const risky=tn&&["CRITICAL","HIGH"].includes(nodeSev(tn));
+    h+=`<path class="gedge${risky?" risk":""}" data-s="${esc(e.s)}" data-t="${esc(e.t)}" d="M${a.x} ${y1} C${a.x} ${my} ${b.x} ${my} ${b.x} ${y2}" data-tip="${esc(e.label||"conexão")}"/>`;
+    if(showL&&e.label) h+=`<text class="glabel" x="${(a.x+b.x)/2+4}" y="${my}" >${esc(e.label.slice(0,22))}</text>`; });
+  nodes.forEach(n=>{ const p=pos[n.id], c=col(n), cnt=(n.findings||[]).filter(id=>!isDone("f:"+id)).length;
+    h+=`<g class="gnode" data-id="${esc(n.id)}" transform="translate(${p.x},${p.y})" data-tip="<b>${esc(n.label)}</b><br>${esc(n.sub||"")}${cnt?`<br>${cnt} achado(s) em aberto`:""}">
+      <circle r="25" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="2.5"/><text class="ic" text-anchor="middle" y="6">${KIND_IC[n.kind]||"•"}</text>
+      ${cnt?`<circle cx="19" cy="-19" r="9" fill="${c}"/><text x="19" y="-15.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${cnt>99?"99+":cnt}</text>`:""}
+      <text y="42" text-anchor="middle" font-weight="600">${esc(n.label.length>24?n.label.slice(0,23)+"…":n.label)}</text><text class="sub" y="55" text-anchor="middle">${esc((n.sub||"").slice(0,28))}</text></g>`; });
+  svg.innerHTML=h+"</g>";
+  const xs=nodes.map(n=>pos[n.id].x), ys=nodes.map(n=>pos[n.id].y); layout.bbox={x:Math.min(...xs)-140,y:Math.min(...ys)-70,w:Math.max(...xs)-Math.min(...xs)+280,h:Math.max(...ys)-Math.min(...ys)+150};
+  if(fit||!graphDrawn) gFit(); else applyView(); graphDrawn=true;
+  svg.querySelectorAll(".gnode").forEach(g=>{ g.onclick=e=>{ e.stopPropagation(); selectNode(g.dataset.id); }; });
+  $("#glegend").innerHTML=SEV.slice(0,4).map(s=>`<span><i style="background:${SEVC(s)}"></i>${SEV_PT[s]}</span>`).join("")+`<span><i style="background:${css("--info")}"></i>sem achado</span><span style="color:${css("--crit")}">— conexão para nó crítico/alto</span>`;
+  if(gsel&&nodes.some(n=>n.id===gsel)) selectNode(gsel,true); else panelIntro();
+}
+function applyView(){ const b=layout&&layout.bbox; if(!b) return; const svg=$("#gsvg"); const W=svg.clientWidth||800,H=svg.clientHeight||600; const vw=W/view.k, vh=H/view.k; svg.setAttribute("viewBox",`${view.x} ${view.y} ${vw} ${vh}`); }
+function gFit(){ const b=layout.bbox, svg=$("#gsvg"); const W=svg.clientWidth||800,H=svg.clientHeight||600; view.k=Math.min(W/b.w,H/b.h,1.4); view.x=b.x-(W/view.k-b.w)/2; view.y=b.y-(H/view.k-b.h)/2; applyView(); }
+function zoom(f,cx,cy){ const svg=$("#gsvg"); const W=svg.clientWidth,H=svg.clientHeight; cx=cx??W/2; cy=cy??H/2; const px=view.x+cx/view.k, py=view.y+cy/view.k; view.k=Math.max(0.15,Math.min(4,view.k*f)); view.x=px-cx/view.k; view.y=py-cy/view.k; applyView(); }
+$("#gIn").onclick=()=>zoom(1.25); $("#gOut").onclick=()=>zoom(0.8); $("#gFit").onclick=()=>gFit();
+(function(){ const svg=$("#gsvg"); let drag=null;
+  svg.addEventListener("wheel",e=>{ e.preventDefault(); const r=svg.getBoundingClientRect(); zoom(e.deltaY<0?1.12:0.89,e.clientX-r.left,e.clientY-r.top); },{passive:false});
+  svg.addEventListener("pointerdown",e=>{ if(e.target.closest(".gnode")) return; drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y}; svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); });
+  svg.addEventListener("pointermove",e=>{ if(!drag) return; view.x=drag.vx-(e.clientX-drag.x)/view.k; view.y=drag.vy-(e.clientY-drag.y)/view.k; applyView(); });
+  const end=e=>{ if(drag&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<4){ gsel=null; highlight(null); panelIntro(); } drag=null; svg.classList.remove("drag"); };
+  svg.addEventListener("pointerup",end); svg.addEventListener("pointercancel",()=>{drag=null;svg.classList.remove("drag");});
+})();
+function highlight(id){ const svg=$("#gsvg"); if(!id){ svg.querySelectorAll(".dim,.hl").forEach(n=>n.classList.remove("dim","hl")); return; }
+  const nb=new Set([id]); layout.edges.forEach(e=>{ if(e.s===id) nb.add(e.t); if(e.t===id) nb.add(e.s); });
+  svg.querySelectorAll(".gnode").forEach(n=>n.classList.toggle("dim",!nb.has(n.dataset.id)));
+  svg.querySelectorAll(".gedge").forEach(p=>{ const on=p.dataset.s===id||p.dataset.t===id; p.classList.toggle("hl",on); p.classList.toggle("dim",!on); }); }
+function panelIntro(){ const n=layout?layout.nodes.length:0, e=layout?layout.edges.length:0; const crit=layout?layout.nodes.filter(x=>["CRITICAL","HIGH"].includes(nodeSev(x))).length:0;
+  $("#gpanel").innerHTML=`<h3>Correlações ${helpBtn("tab-graph")}</h3><div class="grid g2"><div class="tile card" style="--tc:var(--accent);cursor:default"><div class="n">${n}</div><div class="l">nós exibidos</div></div><div class="tile card" style="--tc:var(--crit);cursor:default"><div class="n">${crit}</div><div class="l">críticos/altos</div></div></div><p class="small muted">Toque num nó para ver os achados dele, as conexões de entrada e saída e destacar a vizinhança. ${e} conexões exibidas.</p><p class="small muted">Dica: deixe "só o que é alcançável de fora" ligado para ver os caminhos que partem da internet, do GitHub Actions ou de contas externas.</p>`; }
+function selectNode(id,keep){ gsel=id; highlight(id); const n=G.nodes.find(x=>x.id===id); if(!n) return;
+  const fs=(n.findings||[]).map(i=>fById[i]).filter(Boolean).sort((a,b)=>SEV.indexOf(a.severity)-SEV.indexOf(b.severity));
+  const ins=G.edges.filter(e=>e.t===id), outs=G.edges.filter(e=>e.s===id); const lab=i=>(G.nodes.find(x=>x.id===i)||{label:i}).label;
+  const s=nodeSev(n);
+  $("#gpanel").innerHTML=`<div class="small muted">${esc(TIERS[n.tier]||"")} · ${esc(n.sub||"")} ${n.region?"· "+esc(n.region):""}</div><h4>${KIND_IC[n.kind]||""} ${esc(n.label)}</h4>
+   <div>${s?`<span class="badge ${s}">pior em aberto: ${SEV_PT[s]}</span>`:`<span class="badge ok">sem achados em aberto</span>`} ${n.exposed?'<span class="badge HIGH">exposto à internet</span>':""}</div>
+   <h3 style="margin-top:14px">Achados (${fs.length})</h3>${fs.length?`<ul>${fs.map(f=>`<li>${stSel("f:"+f.id)} <span class="badge ${f.severity}">${SEV_PT[f.severity]}</span> ${esc(String(f.problem).slice(0,140))} <span class="rchip" data-r="${esc(f.id)}">ver</span></li>`).join("")}</ul>`:'<div class="small muted">Nenhum.</div>'}
+   <h3>Entradas (${ins.length})</h3><ul>${ins.map(e=>`<li><span class="rchip" data-n="${esc(e.s)}">${esc(lab(e.s))}</span> ${esc(e.label)}</li>`).join("")||"<li class='muted'>—</li>"}</ul>
+   <h3>Saídas (${outs.length})</h3><ul>${outs.map(e=>`<li>${esc(e.label)} → <span class="rchip" data-n="${esc(e.t)}">${esc(lab(e.t))}</span></li>`).join("")||"<li class='muted'>—</li>"}</ul>
+   ${n.gateway?`<details class="gwd"><summary>Endpoints do gateway</summary>${gatewayPanel(n.gateway)}</details>`:""}`;
+  const P=$("#gpanel");
+  P.querySelectorAll(".rchip[data-r]").forEach(ch=>ch.onclick=()=>{ clearFilters(false); st.dup=true; st.done=true; st.q=ch.dataset.r.toLowerCase(); syncSelects(); renderFindings(); showTab("findings"); });
+  P.querySelectorAll(".rchip[data-n]").forEach(ch=>ch.onclick=()=>{ if(layout.nodes.some(x=>x.id===ch.dataset.n)) selectNode(ch.dataset.n); });
+  if(innerWidth<1000 && !keep) P.scrollIntoView({behavior:"smooth",block:"start"});
+}
+/* v5: modo Fluxos. Cada linha é um caminho de uma origem (internet, GitHub, conta externa) até onde ele termina.
+   Security group, role e certificado ligados a um recurso aparecem como etiquetas na caixa dele, não como caixas. */
+let GMODE="flow"; try{ GMODE=localStorage.getItem("audit-gmode")||"flow"; }catch(e){}
+const GN=Object.fromEntries((G.nodes||[]).map(n=>[n.id,n]));
+let FL=null; const fpg={lim:25, open:new Set()};
+function buildFlows(){
+  const out={}, att={}; (G.edges||[]).forEach(e=>{ const a=GN[e.s], b=GN[e.t]; if(!a||!b) return; (out[e.s]=out[e.s]||[]).push(e.t); if(b.tier===5&&a.tier!==0&&a.tier!==5) (att[e.s]=att[e.s]||[]).push(e.t); });
+  const flows=[], MAXF=6000; let capped=false;  // v6: contas grandes geram milhões de combinações; para em MAXF
+  const step=(n,path)=>{ if(flows.length>=MAXF){ capped=true; return; } const nxt=path.length>=8?[]:(out[n]||[]).filter(t=>!path.includes(t)&&(GN[t].tier!==5||GN[n].tier===0)); if(!nxt.length){ if(path.length>1) flows.push(path); return; } nxt.forEach(t=>step(t,path.concat(t))); };
+  // origens com mais achados graves primeiro, para o limite cortar o que menos importa
+  (G.nodes||[]).filter(n=>n.tier===0).forEach(o=>step(o.id,[o.id]));
+  return {flows, att, capped};
+}
+const nOpen=n=>(n.findings||[]).filter(id=>fById[id]&&!isDone("f:"+id)&&!fById[id].duplicate_of);
+const nSevI=n=>{ const s=nodeSev(n); return s?SEV.indexOf(s):9; };
+function renderFlows(){
+  FL=FL||buildFlows(); const {flows,att,capped}=FL; const FLIM=fpg.lim;
+  const sel=$("#fOrigin"); if(sel.options.length===1) (G.nodes||[]).filter(n=>n.tier===0).forEach(n=>sel.insertAdjacentHTML("beforeend",`<option value="${esc(n.id)}">${esc(n.label)}</option>`));
+  const q=($("#fq").value||"").toLowerCase(), org=sel.value, only=$("#fOnly").checked;
+  const ids=p=>p.concat(...p.map(id=>att[id]||[]));
+  const worst=p=>Math.min(...ids(p).map(id=>nSevI(GN[id])));
+  const F2=flows.filter(p=>(!org||p[0]===org)&&(!only||worst(p)<9)&&(!q||ids(p).some(id=>String(GN[id].label).toLowerCase().includes(q)||String(id).toLowerCase().includes(q))));
+  const occ={}; F2.forEach(p=>p.slice(1).forEach(id=>occ[id]=(occ[id]||0)+1));
+  const groups=new Map(); F2.forEach(p=>{ const k=p[0]+"|"+p[1]; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); });
+  const G2=[...groups.values()].map(ps=>({ps:ps.sort((a,b)=>worst(a)-worst(b)),w:Math.min(...ps.map(worst))})).sort((a,b)=>a.w-b.w||b.ps.length-a.ps.length);
+  const nCrit=F2.filter(p=>worst(p)===0).length;
+  $("#fSum").textContent=`${F2.length} ${F2.length===1?"fluxo":"fluxos"} de ${flows.length} · ${nCrit} com crítica em aberto · ordenados do mais grave para o menos grave`;
+  $("#fNote").hidden=!capped; if(capped) $("#fNote").textContent=`A conta tem combinações demais; foram montados os primeiros ${flows.length} fluxos. Use a busca ou escolha uma origem para ver o resto.`;
+  const box=id=>{ const n=GN[id], si=nSevI(n), o=nOpen(n).length, col=si<9?SEVC(SEV[si]):(n.tier===0?css("--accent"):css("--info"));
+    const ex=(att[id]||[]).map(a=>{ const m=GN[a]; return `<span class="${nSevI(m)<2?"bad":""}" title="${esc(m.label)}">${esc((m.kind==="sg"?"SG ":m.kind==="iam"?"role ":m.kind==="cert"?"cert ":"")+m.label).slice(0,26)}</span>`; }).join("");
+    return `<button class="fnode ${si<4?"s"+si:""}${n.tier===0?" orig":""}" data-id="${esc(id)}" title="${esc(n.label)}"><span class="ft"><i style="background:${col}"></i>${esc(n.label)}</span><span class="fs">${esc(n.sub||n.kind||"")}</span>${ex?`<span class="fx">${ex}</span>`:""}${o?`<span class="fc">${o} ${o===1?"achado em aberto":"achados em aberto"}</span>`:""}${(occ[id]||0)>1&&n.tier!==0?`<span class="fo">em ${occ[id]} fluxos</span>`:""}</button>`; };
+  const row=p=>`<div class="frow">${p.map(box).join('<span class="farr" aria-hidden="true"></span>')}</div><div class="fdet" hidden></div>`;
+  const ROWS=12;
+  $("#flows").innerHTML=G2.slice(0,FLIM).map((g,gi)=>{ const e=GN[g.ps[0][1]], w=g.w<9?SEV[g.w]:null, all=fpg.open.has(g.ps[0][0]+"|"+g.ps[0][1]), shown=all?g.ps:g.ps.slice(0,ROWS);
+    return `<div class="fgroup">${g.ps.length>1?`<div class="fgh">${w?`<span class="badge ${w}">${SEV_PT[w]}</span>`:""}<b>${esc(e.label)}</b><span class="muted small">entrada · ${g.ps.length} fluxos</span></div>`:""}${shown.map(row).join("")}${g.ps.length>shown.length?`<div class="more"><button data-fg="${esc(g.ps[0][0]+"|"+g.ps[0][1])}">Mostrar os outros ${g.ps.length-shown.length} fluxos desta entrada</button></div>`:""}</div>`; }).join("")
+    +(G2.length>FLIM?`<div class="more"><button id="fMore">Mostrar mais entradas (${G2.length-FLIM} restantes)</button></div>`:"")||`<div class="card empty">Nenhum fluxo com esses filtros.</div>`;
+  $("#flows").querySelectorAll("[data-fg]").forEach(b=>b.onclick=()=>{ fpg.open.add(b.dataset.fg); renderFlows(); });
+  const fm=$("#fMore"); if(fm) fm.onclick=()=>{ fpg.lim+=25; renderFlows(); };
+  $("#flows").querySelectorAll(".fnode").forEach(b=>b.onclick=()=>{
+    const det=b.closest(".frow").nextElementSibling, id=b.dataset.id, on=b.classList.contains("on");
+    b.closest(".frow").querySelectorAll(".fnode").forEach(x=>x.classList.remove("on"));
+    if(on){ det.hidden=true; return; } b.classList.add("on");
+    const list=[id].concat(att[id]||[]).flatMap(nid=>nOpen(GN[nid]).map(fid=>fById[fid])).sort((a,c)=>SEV.indexOf(a.severity)-SEV.indexOf(c.severity));
+    const n=GN[id];
+    det.innerHTML=`<div class="small muted" style="margin-bottom:4px">${esc(n.label)} · ${esc(n.sub||n.kind||"")}${n.region?" · "+esc(n.region):""}</div>`+(list.length?list.map(f=>`<div class="it"><span class="badge ${f.severity}">${SEV_PT[f.severity]}</span><span>${esc(f.problem)} <button class="link" data-r="${esc(f.resource)}">ver</button></span></div>`).join(""):`<div class="muted">Nenhum achado em aberto neste recurso.</div>`);
+    det.hidden=false;
+    det.querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>{ clearFilters(false); st.q=x.dataset.r.toLowerCase(); syncSelects(); renderFindings(); showTab("findings"); });
+  });
+}
+function applyGMode(){
+  document.querySelectorAll("#gMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===GMODE));
+  $("#gFlowView").hidden=GMODE!=="flow"; $("#gMapView").hidden=GMODE!=="map";
+  $("#gModeHint").textContent=GMODE==="flow"?"Uma linha por caminho, da origem ao destino. Sem linhas cruzando.":"Todos os recursos e ligações num só desenho.";
+  if($("#tab-graph").classList.contains("active")) (GMODE==="map"?drawGraph(true):renderFlows());
+}
+document.querySelectorAll("#gMode button").forEach(b=>b.onclick=()=>{ GMODE=b.dataset.m; try{localStorage.setItem("audit-gmode",GMODE)}catch(e){} applyGMode(); });
+["fq","fOrigin","fOnly"].forEach(id=>$("#"+id).addEventListener(id==="fq"?"input":"change",()=>{ fpg.lim=25; fpg.open.clear(); renderFlows(); }));
+applyGMode();
+["gq","gReach","gFind","gLabels","gTier","gAll"].forEach(id=>{ const e=$("#"+id); e.addEventListener(id==="gq"?"input":"change",()=>drawGraph(id!=="gLabels")); });
+addEventListener("resize",()=>{ if(layout) applyView(); });
+
+/* =====================================================================
+   12. SUPERFICIE EXPOSTA
+   ===================================================================== */
+const xOpen=new Set();
+function renderExposure(){
+  const X=(DATA.exposure||[]).slice().sort((a,b)=>SEV.indexOf(a.severity||"MEDIUM")-SEV.indexOf(b.severity||"MEDIUM")); const showDone=$("#xDone").checked;
+  const open=X.filter(x=>!isDone("x:"+x.id)); $("#cnt-exposure").textContent=open.length||"";
+  const byT={}; open.forEach(x=>{ byT[x.type]=byT[x.type]||{label:x.type,total:0,c:{}}; byT[x.type].total++; byT[x.type].c[x.severity||"MEDIUM"]=(byT[x.type].c[x.severity||"MEDIUM"]||0)+1; });
+  stackBars("#xByType", Object.values(byT).sort((a,b)=>b.total-a.total).map(o=>({label:o.label,total:o.total,parts:SEV.map(s=>({v:o.c[s]||0,cls:"c-"+s,name:SEV_PT[s]}))})), r=>{ $("#qx").value=r.label; draw(); });
+  const c={}; open.forEach(x=>c[x.severity||"MEDIUM"]=(c[x.severity||"MEDIUM"]||0)+1);
+  donut("#xDonut", SEV.map(s=>({label:SEV_PT[s],value:c[s]||0,color:SEVC(s)})), fmt(open.length), "expostos");
+  const gaps=[["Sem WAF",/sem WAF|WAF: Não|Não suportado/i],["Sem autorização / auth",/sem autoriza|sem autentica|AuthType=NONE|\d+\/\d+ protegidos/i],["Sem custom domain",/Custom domain: não|sem custom domain/i],["HTTP / TLS fraco",/HTTP|TLS 1\.0|TLS mínimo|aceita HTTP/i],["Porta aberta p/ internet",/Portas abertas|SG aberto|Aberto para 0\.0\.0\.0/i],["Policy/ACL pública",/policy (pública|aberta)|Principal '\*'|Policy pública/i]];
+  stackBars("#xGaps", gaps.map(([l,re],i)=>{ const v=open.filter(x=>re.test((x.finding||"")+" "+(x.remediation||""))&&!(l.startsWith("Sem autorização")&&/(\d+)\/\1 protegidos/.test(x.finding||""))).length; return {label:l,total:v,parts:[{v,color:CAT(i),name:l}]}; }).filter(r=>r.total).sort((a,b)=>b.total-a.total), r=>{});
+  const draw=()=>{ const q=($("#qx").value||"").toLowerCase(); const rows=X.filter(x=>(showDone||!isDone("x:"+x.id))&&(!q||Object.values(x).join(" ").toLowerCase().includes(q)));
+    const body=$("#xbody"); body.innerHTML=""; if(!rows.length){ body.innerHTML=`<tr><td colspan="10" class="empty">Nada exposto com esses filtros.</td></tr>`; return; }
+    rows.forEach(x=>{ const k="x:"+x.id, sev=x.severity||"MEDIUM", tr=el("tr",{class:"row"+(xOpen.has(k)?" open":"")+(isDone(k)?" done":"")});
+      tr.innerHTML=`<td class="st">${stSel(k)}${ownerOf(k)?`<div class="own">${esc(ownerOf(k))}</div>`:""}</td><td><span class="badge ${esc(sev)}">${SEV_PT[sev]||esc(sev)}</span></td><td class="nw small">${esc(x.account_alias||x.account_id)}</td><td>${esc(x.type)}${x.gateway?' <span class="small muted">▸ endpoints</span>':""}</td><td class="res">${esc(x.resource)}</td><td class="nw">${esc(x.region)}</td><td class="res">${esc(x.endpoint||"—")}</td><td class="why">${esc(x.finding??x.protections??"")}</td><td class="why">${esc(x.reason||"—")}</td><td class="fix">${esc(x.remediation||"—")}${x.note?`<div class="small muted">${esc(x.note)}</div>`:""}</td>`;
+      if(x.gateway) tr.onclick=e=>{ if(e.target.closest("input,select")) return; xOpen.has(k)?xOpen.delete(k):xOpen.add(k); draw(); };
+      body.appendChild(tr); if(x.gateway&&xOpen.has(k)){ const d=el("tr",{class:"detail"}); d.innerHTML=`<td colspan="10">${gatewayPanel(x.gateway)}</td>`; body.appendChild(d); } }); };
+  $("#qx").oninput=draw; draw();
+}
+$("#xDone").onchange=()=>renderExposure();
+
+/* =====================================================================
+   13. VERSOES
+   ===================================================================== */
+function vclass(s){ s=(s||"").toLowerCase(); if(/deprec|unsupported|encerrad|sem suporte|eol\)/.test(s)) return "CRITICAL"; if(/estendid|extended|legado|< ?180|fim/.test(s)) return "HIGH"; if(/desatualiz|upgrade|outdated|software/.test(s)) return "MEDIUM"; if(/^ok$|suportado|standard/.test(s)) return "ok"; return "INFO"; }
+const VC_PT={CRITICAL:"Sem suporte / deprecada",HIGH:"Suporte estendido / EOL próximo",MEDIUM:"Desatualizada",INFO:"Verificar",ok:"Em dia"};
+function renderVersions(){
+  const V=(DATA.versions||[]); const showDone=$("#vDone").checked; const open=V.filter(v=>!isDone("v:"+v.id)); $("#cnt-versions").textContent=V.length||"";
+  const c={}; open.forEach(v=>{ const k=vclass(v.status); c[k]=(c[k]||0)+1; });
+  donut("#vDonut", ["CRITICAL","HIGH","MEDIUM","INFO","ok"].map(k=>({label:VC_PT[k],value:c[k]||0,color:k==="ok"?css("--ok"):SEVC(k),k})), fmt(open.length), "componentes", seg=>{ $("#fvStatus").value=""; $("#qv").value=""; drawV(seg.k); });
+  const bs={}; open.forEach(v=>{ const k=vclass(v.status); if(k==="ok"||k==="INFO") return; bs[v.service]=bs[v.service]||{label:v.service,total:0,c:{}}; bs[v.service].total++; bs[v.service].c[k]=(bs[v.service].c[k]||0)+1; });
+  stackBars("#vBars", Object.values(bs).sort((a,b)=>b.total-a.total).map(o=>({label:o.label,total:o.total,parts:["CRITICAL","HIGH","MEDIUM"].map(s=>({v:o.c[s]||0,cls:"c-"+s,name:VC_PT[s]}))})), r=>{ $("#qv").value=r.label; drawV(); });
+  const sts=[...new Set(V.map(v=>v.status||""))].sort(); $("#fvStatus").innerHTML=`<option value="">Status: todos</option>`+sts.map(s=>`<option>${esc(s)}</option>`).join("");
+  let clsF=null;
+  function drawV(k){ clsF=k||null; const q=($("#qv").value||"").toLowerCase(), s=$("#fvStatus").value;
+    const rows=V.filter(v=>(showDone||!isDone("v:"+v.id))&&(!s||v.status===s)&&(!clsF||vclass(v.status)===clsF)&&(!q||JSON.stringify(v).toLowerCase().includes(q))).sort((a,b)=>["CRITICAL","HIGH","MEDIUM","INFO","ok"].indexOf(vclass(a.status))-["CRITICAL","HIGH","MEDIUM","INFO","ok"].indexOf(vclass(b.status)));
+    const body=$("#vbody"); body.innerHTML=rows.map(v=>{ const k="v:"+v.id; return `<tr class="${isDone(k)?"done":""}"><td class="st">${stSel(k)}</td><td class="nw small">${esc(v.account_alias||v.account_id)}</td><td>${esc(v.service)}</td><td class="res">${esc(v.resource)}</td><td class="nw">${esc(v.region)}</td><td>${esc(v.component)}</td><td class="res">${esc(v.current)}</td><td class="res">${esc(v.latest||"—")}</td><td><span class="badge ${vclass(v.status)}">${esc(v.status)}</span></td><td class="nw">${esc(v.eol||"")}</td><td class="small">${(v.cves||[]).map(c=>`<span class="rchip" data-tip="${esc(c.summary||"")}">${esc(c.id||c)}${c.severity?` · ${esc(c.severity)}`:""}</span>`).join("")}${esc(v.note||"")}${v.ai_note?` <span class="badge ai">IA</span> ${esc(v.ai_note)}`:""}</td></tr>`; }).join("")||`<tr><td colspan="11" class="empty">Sem dados de versão.</td></tr>`;
+    /* status: controle .stsel, tratado no listener global */ }
+  $("#qv").oninput=()=>drawV(clsF); $("#fvStatus").onchange=()=>drawV(); drawV();
+}
+$("#vDone").onchange=()=>renderVersions();
+
+/* =====================================================================
+   14. INVENTARIO & COBERTURA
+   ===================================================================== */
+function renderCoverage(){
+  const box=$("#coverage"); box.innerHTML="";
+  (DATA.runs||[]).forEach(r=>{ const c=r.coverage||{}, inv=r.inventory||{}, who=r.account_alias?`${r.account_alias} (${r.account_id})`:r.account_id;
+    const tools=c.tools||{}; const regions=[...new Set(Object.values(tools).flatMap(o=>Object.keys(o)))].sort();
+    const wrap=el("div",{class:"grid"});
+    wrap.innerHTML=`<div class="card"><h3>${esc(who)}</h3><div class="small muted">Execução ${esc(c.started||"")} → ${esc(c.finished||"")} · identidade <code>${esc(c.caller_arn||"")}</code> · ${(c.regions||[]).length} regiões</div></div>
+     <div class="grid g4">${[["Regiões",(c.regions||[]).length,"globe","--accent"],["Tipos de recurso (Config)",Object.keys(inv.config_types_total||{}).length,"box","--s3"],["Recursos com tag",Object.values(inv.tagged_by_service||{}).reduce((a,b)=>a+b,0),"layers","--s7"],["Acessos negados",(c.access_denied||[]).length,"key",(c.access_denied||[]).length?"--crit":"--ok"]].map(([l,v,i,cl])=>`<div class="card tile" style="--tc:var(${cl});cursor:default"><div class="top"><span class="ico" style="background:color-mix(in srgb, var(${cl}) 16%, transparent)">${icon(i,`var(${cl})`)}</span>${l}</div><div class="n">${fmt(v)}</div></div>`).join("")}</div>
+     <div class="card"><h3>Ferramentas nativas por região ${helpBtn("cov-matrix")}</h3><div id="cm-${esc(r.account_id)}"></div></div>
+     <div class="grid g2"><div class="card"><h3>Recursos por serviço (Tagging API)</h3><div class="bars" id="cs-${esc(r.account_id)}"></div></div><div class="card"><h3>Tipos de recurso mais comuns (AWS Config)</h3><div class="bars" id="ct-${esc(r.account_id)}"></div></div></div>
+     <div class="grid g2"><div class="card"><h3>Acesso negado ${helpBtn("cov-denied")}</h3><ul class="small">${(c.access_denied||[]).map(d=>`<li><code>${esc(d.service)}:${esc(d.operation)}</code> ×${d.count}</li>`).join("")||"<li class='muted'>nenhum</li>"}</ul><h3>Outros erros</h3><ul class="small">${(c.errors||[]).slice(0,30).map(d=>`<li><code>${esc(d.service)}:${esc(d.operation)}</code> ${esc(d.code)} ×${d.count}</li>`).join("")||"<li class='muted'>nenhum</li>"}</ul></div>
+       <div class="card"><h3>Serviços sem regra dedicada ${helpBtn("cov-uncovered")}</h3><div>${(inv.services_without_dedicated_rules||[]).map(s=>`<span class="badge MEDIUM">${esc(s)}</span>`).join(" ")||"<span class='muted'>nenhum</span>"}</div></div></div>`;
+    box.appendChild(wrap);
+    const okc=css("--ok"),bad=css("--crit");
+    let mh=`<div class="heat" style="grid-template-columns:minmax(110px,150px) repeat(${regions.length},minmax(34px,1fr))"><div></div>${regions.map(x=>`<div class="h" style="writing-mode:vertical-rl;transform:rotate(180deg);height:86px" title="${esc(x)}">${esc(x)}</div>`).join("")}`;
+    Object.entries(tools).forEach(([t,o])=>{ mh+=`<div class="h">${esc(t)}</div>`+regions.map(x=>`<div class="c" style="background:${o[x]===undefined?css("--panel2"):(o[x]?okc:bad)};color:#fff;height:24px" data-tip="<b>${esc(t)}</b> · ${esc(x)}: ${o[x]===undefined?"não coletado":(o[x]?"ligado":"desligado")}">${o[x]===undefined?"":(o[x]?"✓":"✗")}</div>`).join(""); });
+    $("#cm-"+CSS.escape(r.account_id)).innerHTML=Object.keys(tools).length?mh+"</div>":"<div class='muted'>Sem dados</div>";
+    stackBars("#cs-"+CSS.escape(r.account_id), Object.entries(inv.tagged_by_service||{}).slice(0,15).map(([k,v],i)=>({label:k,total:v,parts:[{v,color:CAT(0),name:"recursos"}]})));
+    stackBars("#ct-"+CSS.escape(r.account_id), Object.entries(inv.config_types_total||{}).slice(0,15).map(([k,v])=>({label:k.replace("AWS::",""),total:v,parts:[{v,color:CAT(2),name:"recursos"}]})));
+  });
+  if(!(DATA.runs||[]).length) box.innerHTML=`<div class="card empty">Sem dados de cobertura.</div>`;
+}
+
+/* =====================================================================
+   15. RESOLVIDOS
+   ===================================================================== */
+function renderDone(){
+  const items=Object.entries(ST.items).filter(([k,v])=>v.done).map(([k,v])=>Object.assign({k},v));
+  $("#cnt-done").textContent=items.length||"";
+  const prog=progressWeighted(); gauge("#dGauge", prog.w, "risco ponderado resolvido", `${prog.n} de ${prog.total} achados · ${items.length} itens no total (inclui exposição, caminhos e versões)`);
+  const all=unique(), gd=goneDone(); stackBars("#dSev", SEV.map(s=>{ const g2=gd.filter(v=>v.sev===s).length, tot=all.filter(f=>f.severity===s).length+g2, d=all.filter(f=>f.severity===s&&isDone(fKey(f))).length+g2; return {label:`${SEV_PT[s]} (${d}/${tot})`,total:d,parts:[{v:d,cls:"c-"+s,name:"resolvidos"},{v:tot-d,color:css("--panel2"),name:"em aberto"}]}; }));
+  const byDay={}; items.forEach(i=>{ const d=(i.at||"").slice(0,10); if(d) byDay[d]=(byDay[d]||0)+1; }); const days=Object.keys(byDay).sort();
+  colBars("#dDays", days.map(d=>({l:d.split("-").reverse().slice(0,2).join("/"),v:byDay[d]})), css("--ok"));
+  const q=($("#qd").value||"").toLowerCase();
+  const rows=items.filter(i=>!q||JSON.stringify(i).toLowerCase().includes(q)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $("#dbody").innerHTML=rows.map(i=>`<tr class="row"><td class="st">${stSel(i.k)}</td><td class="nw">${esc(i.type||i.k.split(":")[0])}</td><td>${i.sev?`<span class="badge ${esc(i.sev)}">${SEV_PT[i.sev]||esc(i.sev)}</span>`:""}</td><td>${esc(i.svc||"")}${i.acct?`<div class="small muted">${esc(i.acct)}</div>`:""}</td><td class="prob">${esc(i.label||i.k)}${i.auto?` <span class="badge plain tagnew">corrigido (varredura)</span>`:i.confirmed?` <span class="badge ok">confirmado em ${esc(i.confirmed)}</span>`:i.accepted?` <span class="badge plain tagre">exceção aceita</span>`:""}</td><td>${esc(i.owner||"")}</td><td class="nw">${esc(i.at?new Date(i.at).toLocaleString("pt-BR"):"")}</td><td>${esc(i.by||"")}</td><td class="small">${esc(i.note||"")}</td></tr>`).join("")||`<tr><td colspan="8" class="empty">Nada marcado como resolvido ainda. Use os checkboxes nas abas Achados, Superfície exposta, Caminhos de ataque e Versões.</td></tr>`;
+  const cst={}; items.forEach(i=>{ const s2=statusOf(i.k); cst[s2]=(cst[s2]||0)+1; });
+  stackBars("#dSt", ["done","fp","accepted","cancelled"].map((s2,ix)=>({label:STS[s2].l,total:cst[s2]||0,parts:[{v:cst[s2]||0,color:[css("--ok"),css("--info"),css("--high"),css("--line2")][ix],name:STS[s2].l}]})));
+  const L=ST.log.slice().reverse().filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q)).slice(0,200);
+  $("#dlog").innerHTML=L.map(e=>`<tr><td class="nw">${esc(new Date(e.at).toLocaleString("pt-BR"))}</td><td class="nw">${esc(e.action)}</td><td>${esc(e.by||"")}</td><td class="prob">${esc(e.label||e.k)}${e.note?`<div class="small muted">${esc(e.note)}</div>`:""}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">Nenhuma ação registrada ainda.</td></tr>`;
+}
+$("#qd").oninput=()=>renderDone();
+$("#dCsv").onclick=()=>{ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`; const items=Object.entries(ST.items).filter(([k,v])=>v.done);
+  download("resolvidos-seguranca-aws.csv","﻿chave;tipo;criticidade;servico;item;resolvido_em;por;origem;confirmado_em;nota\n"+items.map(([k,v])=>[k,v.type,SEV_PT[v.sev]||v.sev,v.svc,v.label,v.at,v.by,v.auto?"varredura":v.accepted?"exceção aceita":"marcação",v.confirmed||"",v.note].map(q).join(";")).join("\n"),"text/csv;charset=utf-8"); };
+
+/* =====================================================================
+   16. DIALOGO DE PROGRESSO
+   ===================================================================== */
+const dlg=$("#progDlg");
+function openProg(focusToken){ $("#pName").value=SETTINGS.name||""; $("#gRepo").value=GHC.repo; $("#gBranch").value=GHC.branch; $("#gPath").value=GHC.path; $("#gApi").value=GHC.api; $("#gToken").value=ghToken();
+  $("#gIntro").innerHTML = GHC.repo ? `Este relatório guarda o status da equipe em <b>${esc(GHC.repo)}</b>, branch <code>${esc(GHC.branch)}</code>, arquivo <code>${esc(GHC.path)}</code>. Cada alteração aparece para quem estiver com ele aberto em até 1 minuto.` : "Para várias pessoas trabalharem no mesmo relatório, informe o repositório privado e o seu token. A branch e o arquivo são criados na primeira gravação.";
+  $("#gAdv").open=!GHC.repo;
+  const fsT=$("#fsTeam"), fsS=$("#fsSave"); if(GHC.repo) fsS.before(fsT); else fsS.after(fsT);
+  renderSaveState();
+  const enc=Object.values(ST.items).filter(x=>x.done).length;
+  $("#progInfo").innerHTML=`${enc} ${enc===1?"item encerrado":"itens encerrados"}. Fontes carregadas: ${esc(sources.join(" · ")||"nenhuma")}.`; dlg.showModal(); if(focusToken) setTimeout(()=>$("#gToken").focus(),50); }
+$("#progBtn").onclick=()=>openProg(false);
+function saveSettings(){ SETTINGS.name=$("#pName").value.trim();
+  const n={api:($("#gApi").value.trim()||GH_DEF.api).replace(/\/+$/,""), repo:$("#gRepo").value.trim().replace(/^https?:\/\/[^/]+\//,"").replace(/\.git$/,""), branch:$("#gBranch").value.trim()||GH_DEF.branch, path:$("#gPath").value.trim().replace(/^\/+/,"")||GH_DEF.path};
+  if(JSON.stringify(n)!==JSON.stringify({api:GHC.api,repo:GHC.repo,branch:GHC.branch,path:GHC.path})){ GHC=Object.assign({},GHC,n); lsSet(GH_KEY,n); Object.assign(GH,{sha:null,etag:null,last:null,err:"",blocked:false,checked:false}); }
+  const t=$("#gToken").value.trim(); if(t) SETTINGS.tokens[GHC.api]=t; else delete SETTINGS.tokens[GHC.api];
+  storeSettings(); renderSaveState(); }
+["pName","gRepo","gBranch","gPath","gApi","gToken"].forEach(id=>$("#"+id).addEventListener("change",saveSettings));
+$("#pClose").onclick=()=>{ saveSettings(); dlg.close(); };
+$("#pSaveHtml").onclick=saveHtmlWithProgress;
+$("#saveBtn").onclick=()=>{
+  if(GHC.repo){ if(!ghOn() || GH.err) openProg(!ghToken()); else if(GH.dirty) ghSchedule(0); else ghPull(true); return; }
+  if(FS.handle) writeFile(true); else linkFile(); };
+$("#pLink").onclick=()=>{ dlg.close(); linkFile(); };
+renderSaveState();
+$("#pExport").onclick=()=>{ ST.updated=new Date().toISOString(); download("audit-status.json",JSON.stringify(ST,null,1),"application/json"); };
+$("#pImport").onclick=()=>$("#pFile").click();
+$("#pFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ const n=mergeStatus(JSON.parse(t),"importado"); lsSet(REPORT_KEY,ST); renderAll(true); toast(`${n} item(ns) atualizado(s)`); }).catch(()=>toast("Arquivo inválido")); };
+$("#gSync").onclick=()=>{ saveSettings(); ghStart(true); };
+$("#gForget").onclick=()=>{ $("#gToken").value=""; saveSettings(); Object.assign(GH,{last:null,err:""}); renderSaveState(); toast("Token removido deste navegador"); };
+$("#pReset").onclick=()=>{ if(confirm("Limpar o progresso salvo NESTE navegador? (o que estiver embutido no HTML, em arquivo ou no GitHub não é apagado)")){ try{localStorage.removeItem(REPORT_KEY);}catch(e){} location.reload(); } };
+
+/* =====================================================================
+   17. RENDER GERAL
+   ===================================================================== */
+function renderAll(keepTab){ renderOwners();
+  renderHeader(); renderOverview(); renderFindings(); renderPaths(); renderExposure(); renderVersions(); renderCoverage(); renderDone();
+  $("#cnt-findings").textContent=openFindings().length||""; $("#cnt-paths").textContent=(DATA.attack_paths||[]).filter(p=>!isDone("p:"+p.id)).length||""; $("#cnt-graph").textContent=G.nodes.length||"";
+  if($("#tab-graph").classList.contains("active")) (GMODE==="map"?drawGraph(false):renderFlows());
+}
+renderAll();
+/* v6: site com várias contas. Quando o relatório foi gerado com --site, mostra "Todas as contas" e a lista
+   de contas (lida de contas.json na raiz do site). Aberto direto do computador, a lista pode não carregar. */
+if(DATA.site){ const root=DATA.site.root||"../../", nav=$("#acctNav"); nav.hidden=false; $("#homeLink").href=root+"index.html";
+  const sel=$("#acctSel"); const me=ACCT_IDS[0];
+  const r0=(DATA.runs||[])[0]||{};
+  sel.innerHTML=`<option value="">${esc([(DATA.site.ambiente||"").toUpperCase(), r0.account_alias||me].filter(Boolean).join(" · "))}</option>`;
+  if(/^https?:/.test(location.protocol)) fetch(root+"contas.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.accounts) return;
+    const by={}; j.accounts.forEach(a=>(by[a.produto||"Sem produto"]=by[a.produto||"Sem produto"]||[]).push(a));
+    sel.innerHTML=Object.keys(by).sort((a,b)=>a.localeCompare(b,"pt-BR")).map(p=>`<optgroup label="${esc(p)}">${by[p].map(a=>`<option value="${esc(a.id)}"${a.id===me?" selected":""}>${esc((a.ambiente||"").toUpperCase()+" · "+(a.alias||a.id))}${a.open&&a.open.CRITICAL?` · ${a.open.CRITICAL} crít.`:""}</option>`).join("")}</optgroup>`).join(""); }).catch(()=>{});
+  sel.onchange=()=>{ if(sel.value && sel.value!==me) location.href=root+"contas/"+encodeURIComponent(sel.value)+"/index.html"+location.hash; };
+}
+// gancho para testes automatizados (tests/smoke_browser.js e similares); não altera nada sozinho
+window.__audit={setDone,setStatus,setOwner,setNote,setAccepted,FS,fById,metaOf,linkFile,writeFile,ST:()=>ST,
+  gh:{state:GH, cfg:()=>GHC, pull:ghPull, push:ghPush, start:ghStart}};
+})();
+</script>
+</body>
+</html>

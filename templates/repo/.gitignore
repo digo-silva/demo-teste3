@@ -1,0 +1,10 @@
+# Dados brutos e intermediários da auditoria: NUNCA vão para o git (mapa de ataque da conta)
+audit-out/
+*-anterior.html
+# credenciais e configurações locais
+.env
+.env.*
+*.pem
+.aws/
+AGENTS.local.md
+__pycache__/

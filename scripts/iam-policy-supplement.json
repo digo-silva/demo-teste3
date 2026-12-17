@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AuditReadOnlyExtras",
+      "Effect": "Allow",
+      "Action": [
+        "account:GetAlternateContact",
+        "apigateway:GET",
+        "access-analyzer:Get*", "access-analyzer:List*",
+        "backup:List*", "backup:Describe*",
+        "codebuild:BatchGetProjects", "codebuild:ListProjects",
+        "cognito-idp:DescribeUserPool", "cognito-idp:ListUserPools",
+        "ec2:GetEbsEncryptionByDefault", "ec2:GetImageBlockPublicAccessState", "ec2:GetSnapshotBlockPublicAccessState",
+        "ecr:GetLifecyclePolicy", "ecr:GetRegistryScanningConfiguration", "ecr:GetRepositoryPolicy",
+        "eks:DescribeAddon", "eks:DescribeAddonVersions", "eks:DescribeClusterVersions", "eks:DescribeInsight", "eks:ListInsights",
+        "elasticache:DescribeServerlessCaches", "elasticache:DescribeUpdateActions",
+        "elasticmapreduce:GetBlockPublicAccessConfiguration",
+        "glue:GetDataCatalogEncryptionSettings",
+        "guardduty:Get*", "guardduty:List*",
+        "health:Describe*",
+        "inspector2:BatchGetAccountStatus", "inspector2:List*", "inspector2:Get*",
+        "kafka:GetCompatibleKafkaVersions", "kafka:ListClustersV2",
+        "lambda:GetPolicy", "lambda:ListFunctionUrlConfigs",
+        "macie2:GetFindingStatistics", "macie2:GetMacieSession",
+        "opensearch:GetCompatibleVersions", "es:GetCompatibleVersions",
+        "rds:DescribeDBMajorEngineVersions",
+        "route53:GetDNSSEC", "route53domains:ListDomains",
+        "s3:GetAccountPublicAccessBlock", "s3:GetBucketOwnershipControls", "s3:GetBucketPolicyStatus",
+        "securityhub:Describe*", "securityhub:Get*", "securityhub:List*",
+        "ssm:GetServiceSetting",
+        "support:DescribeTrustedAdvisorCheckResult", "support:DescribeTrustedAdvisorChecks",
+        "tag:GetResources",
+        "transfer:DescribeServer", "transfer:ListServers",
+        "trustedadvisor:Get*", "trustedadvisor:List*",
+        "wellarchitected:Get*", "wellarchitected:List*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyDataPlaneReads",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject", "s3:GetObjectVersion",
+        "secretsmanager:GetSecretValue",
+        "ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath",
+        "kms:Decrypt",
+        "dynamodb:GetItem", "dynamodb:BatchGetItem", "dynamodb:Query", "dynamodb:Scan",
+        "sqs:ReceiveMessage",
+        "lambda:GetFunction", "lambda:InvokeFunction",
+        "ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

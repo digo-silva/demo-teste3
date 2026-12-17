@@ -1,0 +1,1 @@
+[{"service": "Step Functions", "resource": "pedidos", "severity": "MEDIUM", "category": "Logs e monitoramento", "problem": "State machine sem logging (servi\u00e7o sem regra dedicada; verificado manualmente via CLI).", "remediation": "Habilitar loggingConfiguration level ERROR/ALL com includeExecutionData=false.", "region": "sa-east-1"}]

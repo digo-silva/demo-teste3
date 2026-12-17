@@ -1,0 +1,89 @@
+[
+  {
+    "title": "Leitura de backups do banco via API pública: /files/{key} → S3 empresa-backups-db",
+    "severity": "CRITICAL",
+    "likelihood": "Média",
+    "impact": "Alto",
+    "narrative": "O endpoint GET /files/{key} da public-api integra direto com o S3 (integração AWS, fora do padrão VPC Link/Lambda/Mock) apontando para o bucket empresa-backups-db, que também tem ACL pública de leitura. Quem conhecer o nome do objeto lê dumps do banco pela API ou direto no bucket.",
+    "analysis": "Cruzei o inventário de endpoints da public-api (integração AWS → s3:path/empresa-backups-db/{key}) com os achados de S3 do mesmo bucket (ACL AllUsers READ, sem versionamento) e com o snapshot manual pg-prod-pre-migracao-2023, que indica que o bucket guarda backups de banco.",
+    "evidence": [
+      "gateways.json → public-api (a1b2): GET /files/{key}, integração AWS, uri arn:aws:apigateway:sa-east-1:s3:path/empresa-backups-db/{key}",
+      "raw/s3.json → empresa-backups-db: AclGrants AllUsers READ, Versioning desabilitado",
+      "Nenhum WAF no stage prod; endpoint padrão execute-api ativo"
+    ],
+    "steps": [
+      "Atacante enumera a API pelo domínio api-legacy.empresa.com.br",
+      "Descobre o padrão de chave dos arquivos de backup",
+      "Baixa os dumps via bucket público (ACL AllUsers) ou pela API"
+    ],
+    "components": [
+      {
+        "resource": "public-api (a1b2)",
+        "service": "API Gateway",
+        "issue": "Integração direta com S3 e sem WAF",
+        "fix": "Trocar por Lambda que valida o usuário e gera URL pré-assinada; associar WAF ao stage",
+        "finding_id": "5c93fa8294e6ba"
+      },
+      {
+        "resource": "empresa-backups-db",
+        "service": "S3",
+        "issue": "ACL concede READ para AllUsers",
+        "fix": "Remover ACL pública e definir Object Ownership = BucketOwnerEnforced",
+        "finding_id": "89421395bdd191"
+      }
+    ],
+    "mitigations": [
+      "Remover a ACL pública do bucket hoje",
+      "Substituir a integração S3 direta por Lambda com autorização"
+    ]
+  },
+  {
+    "group": "red",
+    "title": "Persistência por backdoor na Lambda webhook (URL pública sem autenticação)",
+    "severity": "HIGH",
+    "likelihood": "Média",
+    "impact": "Alto",
+    "technique": {
+      "id": "T1648",
+      "name": "Serverless Execution",
+      "tactic": "Execução",
+      "url": "https://attack.mitre.org/techniques/T1648/"
+    },
+    "narrative": "A função webhook tem Function URL com AuthType NONE. Com a role ci-runner (que pode trocar código de Lambda), um atacante injeta código na webhook e passa a ter um ponto de entrada público e persistente, que executa com a role da função.",
+    "analysis": "Cruzei LAMBDA.URL_NO_AUTH (webhook) com a permissão lambda:UpdateFunctionCode em Resource '*' da role ci-runner (cenário Red de escalada).",
+    "evidence": [
+      "raw/lambda.json: webhook FunctionUrlConfig.AuthType=NONE",
+      "raw/iam.json: ci-runner → lambda:UpdateFunctionCode em '*'"
+    ],
+    "steps": [
+      "Atacante obtém credencial do pipeline (ci-runner)",
+      "Atualiza o código da webhook com um handler que executa comandos recebidos",
+      "Chama a URL pública sempre que quiser, sem credencial"
+    ],
+    "components": [
+      {
+        "resource": "webhook",
+        "service": "Lambda",
+        "issue": "Function URL sem autenticação",
+        "fix": "AuthType AWS_IAM ou validar assinatura do chamador no código",
+        "finding_id": "424784f177f228",
+        "severity": "HIGH"
+      },
+      {
+        "resource": "ci-runner",
+        "service": "IAM",
+        "issue": "lambda:UpdateFunctionCode em Resource '*'",
+        "fix": "Restringir às funções do próprio pipeline",
+        "severity": "CRITICAL"
+      }
+    ],
+    "mitigations": [
+      "Restringir UpdateFunctionCode por ARN",
+      "Code signing para Lambda",
+      "Function URL com AWS_IAM"
+    ],
+    "validate": [
+      "Em janela autorizada: Stratus Red Team aws.persistence.lambda-backdoor-function numa função de teste e confirmar o alerta"
+    ]
+  }
+]

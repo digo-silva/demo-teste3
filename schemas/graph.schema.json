@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "graph.schema.json",
+  "title": "Grafo de correlações (graph.json)",
+  "type": "object",
+  "required": ["nodes", "edges"],
+  "properties": {
+    "nodes": {"type": "array", "items": {"type": "object", "required": ["id", "label", "kind", "tier", "findings"],
+      "properties": {"tier": {"type": "integer", "description": "0 origem, 1 DNS, 2 borda, 3 computação, 4 dados, 5 suporte"},
+                     "kind": {"enum": ["internet", "dns", "cdn", "lb", "api", "compute", "function", "container", "k8s", "db", "storage", "queue", "sg", "iam", "cert", "external", "snapshot", "search", "dangling"]},
+                     "findings": {"type": "array", "items": {"type": "string"}}}}},
+    "edges": {"type": "array", "items": {"type": "object", "required": ["s", "t"], "properties": {"s": {"type": "string"}, "t": {"type": "string"}, "label": {"type": "string"}}}}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exposure.schema.json",
+  "title": "Item da superfície exposta (exposure.json)",
+  "type": "object",
+  "required": ["id", "account_id", "type", "resource", "region", "endpoint", "finding", "reason", "remediation", "severity"],
+  "properties": {
+    "id": {"type": "string", "description": "'x' + sha1(conta|tipo|recurso|regiao)[:14]"},
+    "account_id": {"type": "string"}, "type": {"type": "string"}, "resource": {"type": "string"}, "region": {"type": "string"},
+    "endpoint": {"type": ["string", "null"]},
+    "finding": {"type": "string", "description": "Apontamento: estado das proteções"},
+    "reason": {"type": "string", "description": "Motivo de estar exposto"},
+    "remediation": {"type": "string", "description": "Correção indicada"},
+    "note": {"type": "string"},
+    "severity": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
+    "gateway": {"type": ["string", "null"]}
+  }
+}

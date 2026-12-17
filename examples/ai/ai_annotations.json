@@ -1,0 +1,18 @@
+{
+  "8c7899358cf125": {
+    "priority": 1,
+    "note": "Bastion com SSH aberto + IMDSv1 + GuardDuty já detecta brute force ativo (4.211 tentativas)."
+  },
+  "52e56214a226e7": {
+    "priority": 2,
+    "note": "Banco público, sem criptografia, com snapshot público: exposição direta de dados."
+  },
+  "993787b222f605": {
+    "priority": 3,
+    "note": "Qualquer repositório público do GitHub assume role Admin."
+  },
+  "3f6ef180513536": {
+    "severity": "HIGH",
+    "note": "CVE-2025-49844 (RCE via Lua no Redis) afeta esta versão; sem AUTH e sem TLS, qualquer host com acesso à VPC consegue explorar."
+  }
+}

@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "updated": "2026-12-10T16:57:26.890766+00:00",
+ "items": {
+  "f:8fb5df7157204f": {
+   "done": true,
+   "at": "2026-12-06T14:57:26.890766+00:00",
+   "by": "Ana (SRE)",
+   "note": "Permissão pública removida; Snapshot Block Public Access ligado.",
+   "type": "Achado",
+   "label": "EBS · snap-public1 — Snapshot EBS público: qualquer conta AWS pode restaurar e ler os dados.",
+   "sev": "CRITICAL",
+   "svc": "EBS",
+   "acct": "empresa-prod"
+  },
+  "f:993787b222f605": {
+   "done": true,
+   "at": "2026-12-08T14:57:26.890766+00:00",
+   "by": "Carla (DevOps)",
+   "note": "Condição sub restrita a repo:empresa/app:ref:refs/heads/main — PR #482.",
+   "type": "Achado",
+   "label": "IAM · github-deploy — Role confia no OIDC do GitHub Actions sem restringir 'sub' — qualquer repositório do GitHub pode assumi-la.",
+   "sev": "CRITICAL",
+   "svc": "IAM",
+   "acct": "empresa-prod"
+  },
+  "f:e1e099a9cacb27": {
+   "done": true,
+   "at": "2026-12-06T14:57:26.890766+00:00",
+   "by": "Ana (SRE)",
+   "note": "Chaves da root removidas; MFA físico cadastrado. Ticket SEC-101.",
+   "type": "Achado",
+   "label": "IAM · root — A conta root possui access keys ativas.",
+   "sev": "CRITICAL",
+   "svc": "IAM",
+   "acct": "empresa-prod"
+  },
+  "f:8f42088d187b1f": {
+   "done": true,
+   "at": "2026-12-07T14:57:26.890766+00:00",
+   "by": "Bruno (DBA)",
+   "note": "Atributo restore 'all' removido.",
+   "type": "Achado",
+   "label": "RDS · pg-prod-pre-migracao-2023 — Snapshot de banco PÚBLICO: qualquer conta AWS pode restaurar.",
+   "sev": "CRITICAL",
+   "svc": "RDS",
+   "acct": "empresa-prod"
+  },
+  "f:6b6651582c5af4": {
+   "done": true,
+   "at": "2026-12-09T14:57:26.890766+00:00",
+   "by": "Ana (SRE)",
+   "note": "HttpTokens=required aplicado via SSM.",
+   "type": "Achado",
+   "label": "EC2 · i-0aaa111 (bastion) — Instância aceita IMDSv1 (HttpTokens=optional); credenciais da role podem ser roubadas via SSRF.",
+   "sev": "HIGH",
+   "svc": "EC2",
+   "acct": "empresa-prod"
+  },
+  "f:c54ddb48b31b2e": {
+   "done": true,
+   "at": "2026-12-10T14:57:26.890766+00:00",
+   "by": "Carla (DevOps)",
+   "note": "Listener 80 agora redireciona para 443.",
+   "type": "Achado",
+   "label": "ELB · alb-public (application) — Listener HTTP:80 serve tráfego sem redirecionar para HTTPS.",
+   "sev": "HIGH",
+   "svc": "ELB",
+   "acct": "empresa-prod"
+  },
+  "f:89421395bdd191": {
+   "done": true,
+   "at": "2026-12-09T14:57:26.890766+00:00",
+   "by": "Bruno (DBA)",
+   "note": "ACL removida; Object Ownership = BucketOwnerEnforced.",
+   "type": "Achado",
+   "label": "S3 · empresa-backups-db — ACL concede READ para AllUsers.",
+   "sev": "HIGH",
+   "svc": "S3",
+   "acct": "empresa-prod"
+  },
+  "x:x8f9dccb71152ca": {
+   "done": true,
+   "at": "2026-12-09T15:57:26.890766+00:00",
+   "by": "Ana (SRE)",
+   "note": "Porta 22 fechada; acesso só via Session Manager.",
+   "type": "Superfície exposta",
+   "label": "EC2 com IP público · i-0aaa111 (bastion)",
+   "sev": "HIGH",
+   "svc": "EC2 com IP público",
+   "acct": "empresa-prod"
+  },
+  "p:p21e9c3fd455a83": {
+   "done": true,
+   "at": "2026-12-08T15:57:26.890766+00:00",
+   "by": "Carla (DevOps)",
+   "note": "Cadeia quebrada com a restrição de sub.",
+   "type": "Caminho de ataque",
+   "label": "Supply chain: qualquer repositório do GitHub assume a role github-deploy",
+   "sev": "CRITICAL",
+   "svc": "Caminho",
+   "acct": "empresa-prod"
+  },
+  "p:pdb1bf582c7dab5": {
+   "done": true,
+   "at": "2026-12-12T05:59:35.183136+00:00",
+   "by": "Bruno",
+   "type": "Red Team",
+   "label": "Escalada de privilégio: usuário suporte.n1 consegue virar administrador",
+   "sev": "CRITICAL",
+   "svc": "Red Team",
+   "note": "Policy helpdesk restrita a Resource arn:aws:iam::*:user/suporte/*; SCP negando CreateAccessKey fora do time de identidade."
+  },
+  "p:p5d748178a89274": {
+   "done": true,
+   "at": "2026-12-12T20:59:35.183136+00:00",
+   "by": "Carla",
+   "type": "Blue Team",
+   "label": "Alerta ativo: UnauthorizedAccess:EC2/SSHBruteForce em i-0aaa111",
+   "sev": "MEDIUM",
+   "svc": "Blue Team",
+   "note": "IP 1.2.3.4 bloqueado no NACL; porta 22 fechada; acesso só por Session Manager."
+  }
+ }
+}

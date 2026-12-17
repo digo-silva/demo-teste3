@@ -1,0 +1,11 @@
+{
+  "title": "Segurança AWS",
+  "github": {
+    "api": "https://SEU-HOST-DO-GITHUB/api/v3",
+    "repo": "SUA-ORG/SEU-REPOSITORIO",
+    "branch": "audit-status"
+  },
+  "produtos": {
+    "111122223333": {"produto": "Pagamentos", "ambiente": "prd"}
+  }
+}

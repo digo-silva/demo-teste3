@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gateway.schema.json",
+  "title": "Gateway (valor de gateways.json, chave = id)",
+  "type": "object",
+  "required": ["id", "account_id", "region", "api_id", "name", "kind", "types", "deployed", "stages", "waf", "custom_domains", "tls", "resource_policy", "endpoints"],
+  "properties": {
+    "kind": {"enum": ["REST", "HTTP", "WEBSOCKET"]},
+    "endpoints": {"type": "array", "items": {"type": "object",
+      "required": ["method", "path", "auth", "auth_header", "api_key", "integration", "integration_ok", "timeout_low", "protected"],
+      "properties": {"integration_ok": {"type": "boolean", "description": "true somente para VPC Link, Lambda ou Mock"},
+                     "timeout_ms": {"type": ["integer", "null"]}, "timeout_low": {"type": "boolean", "description": "timeout < 29000 ms"}}}}
+  }
+}

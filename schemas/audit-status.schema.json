@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "audit-status.schema.json",
+  "title": "Progresso das correções (audit-status.json / bloco audit-status do HTML)",
+  "type": "object",
+  "required": [
+    "version",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "updated": {
+      "type": "string"
+    },
+    "items": {
+      "type": "object",
+      "description": "chave = 'f:<id achado>' | 'x:<id exposição>' | 'p:<id caminho>' | 'v:<id versão>'",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "done",
+          "at"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "description": "ISO 8601; em conflito vence o mais recente"
+          },
+          "by": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "description": "observação"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "sev": {
+            "type": "string"
+          },
+          "svc": {
+            "type": "string"
+          },
+          "acct": {
+            "type": "string"
+          },
+          "accepted": {
+            "type": "boolean",
+            "description": "exceção aceita: a varredura não reabre"
+          },
+          "auto": {
+            "type": "boolean",
+            "description": "marcado pela varredura (achado sumiu sem marcação)"
+          },
+          "confirmed": {
+            "type": "string",
+            "description": "data (dd/mm/aaaa) da varredura que confirmou a correção"
+          },
+          "reopened": {
+            "type": "object",
+            "description": "marcado como resolvido mas ainda detectado: {marked_at, marked_by, seen}"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "doing",
+              "blocked",
+              "done",
+              "cancelled",
+              "fp",
+              "accepted"
+            ],
+            "description": "v6: Aberto, Em andamento, Parado, Resolvido, Cancelado, Falso positivo, Risco aceito. done=true para os quatro últimos"
+          },
+          "owner": {
+            "type": "string",
+            "description": "v6: responsável pelo item"
+          },
+          "fat": {
+            "type": "object",
+            "description": "v6: quando cada grupo de campos mudou (ISO 8601): status, owner, note. Na junção vence o mais recente por grupo",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "log": {
+      "type": "array",
+      "description": "histórico de ações, do mais antigo ao mais recente",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "k",
+          "action"
+        ],
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "k": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "description": "ex.: 'Aberto → Em andamento', 'responsável: Ana', nota, confirmado, sumiu, reaberto"
+          },
+          "by": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "v6: contas do relatório (gravado no JSON da equipe no GitHub)"
+    }
+  }
+}
